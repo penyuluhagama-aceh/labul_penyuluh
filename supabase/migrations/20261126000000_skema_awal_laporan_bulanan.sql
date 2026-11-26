@@ -1093,6 +1093,55 @@ create policy log_tambah
 
 -- Sengaja tidak ada policy UPDATE/DELETE: log tidak boleh diubah.
 
+-- ============================================================================
+-- 8. AKUN AWAL
+-- ============================================================================
+-- Akun login dibuat di Supabase Auth (Authentication > Users) dengan nama
+-- pengguna sebagai bagian awal email `<nama>@labul.penyuluh.id`:
+--   admin    / admin123     -> admin@labul.penyuluh.id    (admin, semua satker)
+--   pemkris  / pemkris123   -> pemkris@labul.penyuluh.id  (pembimas kristen)
+--   pemkat   / pemkat123    -> pemkat@labul.penyuluh.id   (pembimas katolik)
+--   <NIP>    / 12345678     -> <NIP>@labul.penyuluh.id    (19 penyuluh)
+-- Bagian ini mengisi profilnya. Aman dijalankan berulang.
+
+insert into public.pengguna (id, nama, nip, email, peran, satker, aktif)
+select u.id, v.nama, v.nip, v.email, v.peran, v.satker, true
+from (values
+  ('admin@labul.penyuluh.id',    'Administrator',      null::text,           'admin',    null::text),
+  ('pemkris@labul.penyuluh.id',  'Pembimas Kristen',   null::text,           'pembimas', 'kristen'),
+  ('pemkat@labul.penyuluh.id',   'Pembimas Katolik',   null::text,           'pembimas', 'katolik'),
+  -- Penyuluh Katolik
+  ('198302112025212005@labul.penyuluh.id', 'ELIYANI BR GINTING, S.S',              '198302112025212005', 'penyuluh', 'katolik'),
+  ('198806202025212002@labul.penyuluh.id', 'LUSIANA ROTUA NAIBAHO, S.Ag',          '198806202025212002', 'penyuluh', 'katolik'),
+  -- Penyuluh Kristen
+  ('197904112025211007@labul.penyuluh.id', 'ARDI ELISMAN SITUMORANG, S.Th.',        '197904112025211007', 'penyuluh', 'kristen'),
+  ('199312072025212004@labul.penyuluh.id', 'CHRISTIN YOLANDA DAMANIK, S.Pd.K',      '199312072025212004', 'penyuluh', 'kristen'),
+  ('198511052025211012@labul.penyuluh.id', 'DAVID HADAMEAN NAPITUPULU, S.Pd',       '198511052025211012', 'penyuluh', 'kristen'),
+  ('198710242025211013@labul.penyuluh.id', 'DAVID, S.Pd',                           '198710242025211013', 'penyuluh', 'kristen'),
+  ('198204142025211012@labul.penyuluh.id', 'DONNI SIHOMBING, S.Th',                 '198204142025211012', 'penyuluh', 'kristen'),
+  ('198402252025212014@labul.penyuluh.id', 'EFRICA SARITA MUNTE, S.PAK',            '198402252025212014', 'penyuluh', 'kristen'),
+  ('198612292025212013@labul.penyuluh.id', 'ELIANNA BR TARIGAN, S. Pd',             '198612292025212013', 'penyuluh', 'kristen'),
+  ('197610302025212003@labul.penyuluh.id', 'ERVINA ROLASNY MARGARETHA, S.Pd.K',     '197610302025212003', 'penyuluh', 'kristen'),
+  ('198706062025211010@labul.penyuluh.id', 'HENDRO SAMBUR, S.Th.',                  '198706062025211010', 'penyuluh', 'kristen'),
+  ('197911052023212016@labul.penyuluh.id', 'JUDIKA DUMASARI, S.Th.',                '197911052023212016', 'penyuluh', 'kristen'),
+  ('199005122025211007@labul.penyuluh.id', 'LUCKIMAI SABABALAT, S.Th',              '199005122025211007', 'penyuluh', 'kristen'),
+  ('197812102025211011@labul.penyuluh.id', 'MARDIN LAOLI, S.Pd',                    '197812102025211011', 'penyuluh', 'kristen'),
+  ('198012062025212005@labul.penyuluh.id', 'MAYANI, S.Th.',                         '198012062025212005', 'penyuluh', 'kristen'),
+  ('198205152023212036@labul.penyuluh.id', 'NELLY NABABAN, S.Th.',                  '198205152023212036', 'penyuluh', 'kristen'),
+  ('198609032025212014@labul.penyuluh.id', 'NELLY SUFRYANTI, S.Pd',                 '198609032025212014', 'penyuluh', 'kristen'),
+  ('198909062023212040@labul.penyuluh.id', 'PIPIH, S.Th.',                          '198909062023212040', 'penyuluh', 'kristen'),
+  ('198711242025212020@labul.penyuluh.id', 'RUSMIDAWATI BUTAR BUTAR, S.Pd.K',       '198711242025212020', 'penyuluh', 'kristen'),
+  ('198311122025212012@labul.penyuluh.id', 'RUTH, S.Pd',                            '198311122025212012', 'penyuluh', 'kristen'),
+  ('198412092025211006@labul.penyuluh.id', 'SUTIKNO TAMPUBOLON, S.Pd',              '198412092025211006', 'penyuluh', 'kristen')
+) as v(email, nama, nip, peran, satker)
+join auth.users u on lower(u.email) = v.email
+on conflict (id) do update
+  set nama   = excluded.nama,
+      nip    = excluded.nip,
+      peran  = excluded.peran,
+      satker = excluded.satker,
+      aktif  = true;
+
 commit;
 
 -- ============================================================================

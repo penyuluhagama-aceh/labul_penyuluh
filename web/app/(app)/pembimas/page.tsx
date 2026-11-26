@@ -57,7 +57,9 @@ async function Konten({ searchParams }: Props) {
   if (!profil.aktif) return <MenungguAktivasi nama={profil.nama} email={email} />;
   if (profil.peran === "penyuluh") redirect("/dashboard");
 
-  if (!profil.satker) {
+  const admin = profil.peran === "admin";
+
+  if (!admin && !profil.satker) {
     return (
       <MenungguAktivasi
         nama={profil.nama}
@@ -67,10 +69,13 @@ async function Konten({ searchParams }: Props) {
     );
   }
 
-  const { data: periodeData, error: errorPeriode } = await supabase
+  // Admin melihat periode kedua satker; pembimas hanya satker-nya (juga dibatasi RLS).
+  let kueriPeriode = supabase
     .from("periode")
-    .select("id, bulan, tahun, satker, status, tanggal_tutup")
-    .eq("satker", profil.satker)
+    .select("id, bulan, tahun, satker, status, tanggal_tutup");
+  if (!admin) kueriPeriode = kueriPeriode.eq("satker", profil.satker);
+
+  const { data: periodeData, error: errorPeriode } = await kueriPeriode
     .order("tahun", { ascending: false })
     .order("bulan", { ascending: false });
 
@@ -86,8 +91,9 @@ async function Konten({ searchParams }: Props) {
         <CardHeader>
           <CardTitle>Belum ada periode</CardTitle>
           <CardDescription>
-            Admin belum membuat periode laporan untuk satker{" "}
-            {labelSatker(profil.satker)}.
+            {admin
+              ? "Belum ada periode laporan. Buat periode untuk satker kristen maupun katolik."
+              : `Admin belum membuat periode laporan untuk satker ${labelSatker(profil.satker)}.`}
           </CardDescription>
         </CardHeader>
       </Card>
@@ -98,7 +104,7 @@ async function Konten({ searchParams }: Props) {
     supabase
       .from("pengguna")
       .select("id, nama, nip")
-      .eq("satker", profil.satker)
+      .eq("satker", periode.satker)
       .eq("peran", "penyuluh")
       .eq("aktif", true)
       .order("nama", { ascending: true }),
@@ -139,7 +145,7 @@ async function Konten({ searchParams }: Props) {
             Penilaian Laporan
           </h1>
           <p className="text-sm text-muted-foreground">
-            Satker {labelSatker(profil.satker)} ·{" "}
+            Satker {labelSatker(periode.satker)} ·{" "}
             {labelPeriode(periode.bulan, periode.tahun)}
           </p>
         </div>
@@ -155,7 +161,8 @@ async function Konten({ searchParams }: Props) {
             >
               {periodeList.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {labelPeriode(item.bulan, item.tahun)} (
+                  {labelPeriode(item.bulan, item.tahun)}
+                  {admin ? ` · ${labelSatker(item.satker)}` : ""} (
                   {item.status === "buka" ? "buka" : "tutup"})
                 </option>
               ))}

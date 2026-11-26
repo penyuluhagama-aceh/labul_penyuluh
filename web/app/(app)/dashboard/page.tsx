@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { usernameDariEmail } from "@/lib/akun";
 import { ambilProfil } from "@/lib/auth";
 import { drivePreviewUrl } from "@/lib/drive";
 import {
@@ -245,8 +246,8 @@ async function Konten({ searchParams }: Props) {
             <p className="font-medium">{profil.wilayah_binaan ?? "-"}</p>
           </div>
           <div className="sm:col-span-2">
-            <p className="text-muted-foreground">Email</p>
-            <p className="font-medium">{profil.email}</p>
+            <p className="text-muted-foreground">Nama pengguna</p>
+            <p className="font-medium">{usernameDariEmail(profil.email)}</p>
           </div>
         </CardContent>
       </Card>

@@ -9,3 +9,6 @@ out/
 
 # Data rahasia proyek (jangan pernah di-commit)
 supabase.txt
+
+# Data pribadi penyuluh (NIP); daftar akun sudah ada di migrasi
+*.xlsx
