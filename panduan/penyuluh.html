@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<title>Panduan Penyuluh — Laporan Bulanan</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.45; }
+  .kop { display: flex; align-items: center; gap: 12px; border-bottom: 3px double #065f46; padding-bottom: 10px; }
+  .kop img { height: 56px; width: auto; }
+  .kop .instansi { font-size: 10pt; color: #374151; }
+  .kop .instansi strong { display: block; font-size: 11.5pt; color: #065f46; letter-spacing: .3px; }
+  h1 { font-size: 19pt; margin: 16px 0 2px; color: #065f46; }
+  .sub { color: #4b5563; margin: 0 0 14px; font-size: 10pt; }
+  h2 { break-after: avoid; font-size: 12pt; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #d1d5db; color: #111827; }
+  h3 { font-size: 10.5pt; margin: 10px 0 3px; }
+  p { margin: 4px 0; }
+  ol, ul { margin: 4px 0 4px 18px; padding: 0; }
+  li { margin: 3px 0; }
+  .langkah { border: 1px solid #d1d5db; border-left: 4px solid #059669; border-radius: 6px; padding: 7px 9px; margin: 7px 0; break-inside: avoid; }
+  .langkah .judul { font-weight: 600; color: #065f46; margin-bottom: 2px; }
+  .catatan { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 7px 9px; margin: 7px 0; break-inside: avoid; }
+  .peringatan { background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 7px 9px; margin: 7px 0; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.5pt; }
+  th, td { border: 1px solid #d1d5db; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; }
+  .kode { font-family: Consolas, "Courier New", monospace; background: #f3f4f6; padding: 0 3px; border-radius: 3px; }
+  .kosong { display: inline-block; min-width: 220px; border-bottom: 1px dashed #6b7280; }
+  .kaki { margin-top: 18px; border-top: 1px solid #d1d5db; padding-top: 6px; font-size: 8.5pt; color: #6b7280; display: flex; justify-content: space-between; }
+  .checklist { list-style: none; margin-left: 0; }
+  .checklist li::before { content: "☐"; margin-right: 6px; color: #065f46; }
+  .tabel-utuh { break-inside: avoid; }
+  .dua-kolom { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+</style>
+</head>
+<body>
+
+<div class="kop">
+  <img src="../Kementerian_Agama_new_logo.png" alt="Logo Kementerian Agama" />
+  <div class="instansi">
+    <strong>KEMENTERIAN AGAMA REPUBLIK INDONESIA</strong>
+    Sistem Laporan Bulanan Penyuluh Agama Kristen dan Katolik Non PNS
+  </div>
+</div>
+
+<h1>Panduan Penyuluh</h1>
+<p class="sub">Menyusun rencana, realisasi, dan mengirim laporan bulanan berbasis tautan Google Drive.</p>
+
+<p><strong>Alamat aplikasi:</strong> <span class="kosong"></span> <em>(diisi admin)</em></p>
+
+<div class="catatan">
+  <strong>Singkatnya:</strong> Anda menyiapkan laporan bulanan dalam bentuk <strong>satu file PDF</strong>,
+  menyimpannya di Google Drive, membagikan tautannya, lalu menempelkan tautan itu di aplikasi.
+  Berkas tidak diunggah ke server, jadi tidak memakan kuota aplikasi.
+</div>
+
+<h2>1. Masuk ke aplikasi</h2>
+<div class="langkah">
+  <div class="judul">Nama pengguna = NIP Anda</div>
+  <ol>
+    <li>Buka alamat aplikasi, lalu pilih <strong>Masuk</strong>.</li>
+    <li>Isi <strong>Nama pengguna</strong> dengan NIP (tanpa spasi), contoh <span class="kode">197904112025211007</span>.</li>
+    <li>Isi <strong>Kata sandi</strong>. Kata sandi awal akun baru adalah <span class="kode">12345678</span>.</li>
+    <li>Klik <strong>Masuk</strong>. Anda akan diarahkan ke Dasbor Penyuluh.</li>
+  </ol>
+</div>
+<div class="peringatan">
+  <strong>Segera ganti kata sandi awal.</strong> Buka menu <strong>Akun</strong> (pojok kanan atas),
+  isi kata sandi saat ini, kata sandi baru (minimal 8 karakter), lalu klik <strong>Simpan kata sandi</strong>.
+</div>
+
+<h2>2. Mengenal dasbor</h2>
+<ul>
+  <li><strong>Pemilih Periode</strong> di kanan atas: pilih bulan laporan, lalu klik <strong>Tampilkan</strong>.</li>
+  <li><strong>Profil penyuluh</strong>: nama, NIP, satker, unit kerja, dan nama pengguna Anda.</li>
+  <li><strong>Kartu Laporan</strong>: status laporan bulan itu, nomor laporan, dan tautan PDF.</li>
+  <li><strong>Tabel Rencana</strong> dan <strong>Tabel Realisasi</strong>: kegiatan yang Anda catat pada periode tersebut.</li>
+</ul>
+<div class="catatan">
+  Di ponsel, tabel bisa <strong>digeser ke samping</strong>. Akan muncul tulisan
+  “Geser tabel ke samping…” di bawah tabel.
+</div>
+
+<h2>3. Menambah rencana kegiatan</h2>
+<div class="langkah">
+  <div class="judul">Rencana = kegiatan yang akan datang</div>
+  <ol>
+    <li>Buka bagian <strong>Rencana kegiatan</strong>, klik <strong>Tambah rencana</strong>.</li>
+    <li>Isi <strong>Judul</strong> dan <strong>Tanggal</strong> (wajib).</li>
+    <li>Lengkapi bila perlu: materi, jenis (daring/luring), tempat, jumlah umat, pokbin.</li>
+    <li>Klik <strong>Tambah rencana</strong>. Data langsung muncul di tabel.</li>
+  </ol>
+</div>
+
+<h2>4. Menambah realisasi kegiatan</h2>
+<div class="langkah">
+  <div class="judul">Realisasi = kegiatan yang sudah terlaksana</div>
+  <ol>
+    <li>Buka bagian <strong>Realisasi kegiatan</strong>, klik <strong>Tambah realisasi</strong>.</li>
+    <li>Isi <strong>Tanggal</strong> (wajib), lalu jam mulai dan jam selesai bila ada.</li>
+    <li>Lengkapi materi, jenis, tempat, jumlah umat, dan pokbin.</li>
+    <li>Klik <strong>Tambah realisasi</strong>.</li>
+  </ol>
+</div>
+<div class="peringatan">
+  Jam selesai tidak boleh lebih awal daripada jam mulai. Bila salah, hapus baris tersebut
+  dengan tombol <strong>Hapus</strong> selama laporan belum dikirim.
+</div>
+
+<h2>5. Menyiapkan laporan bulanan (PDF)</h2>
+<div class="langkah">
+  <div class="judul">Satu bulan = satu file PDF</div>
+  <ol>
+    <li>Susun laporan bulanan Anda (boleh memakai template kantor, Word, atau aplikasi lain).</li>
+    <li>Pastikan isinya: identitas, ringkasan kegiatan, dan daftar realisasi bulan tersebut.</li>
+    <li>Simpan/ekspor sebagai <strong>PDF</strong> dengan nama jelas, contoh
+      <span class="kode">Laporan-November-2026-Nama-Penyuluh.pdf</span>.</li>
+    <li>Buka Google Drive Anda, klik <strong>Baru → Unggah berkas</strong>, pilih PDF tadi.</li>
+  </ol>
+</div>
+
+<h2>6. Membagikan tautan Google Drive</h2>
+<div class="langkah">
+  <div class="judul">Wajib: “Siapa saja yang memiliki tautan”</div>
+  <ol>
+    <li>Klik kanan file PDF di Google Drive → <strong>Bagikan</strong>.</li>
+    <li>Pada bagian akses, ubah menjadi <strong>Siapa saja yang memiliki tautan</strong>.</li>
+    <li>Pastikan perannya <strong>Pelihat</strong> (bukan Editor), lalu klik <strong>Selesai</strong>.</li>
+    <li>Klik <strong>Salin tautan</strong>.</li>
+  </ol>
+</div>
+<div class="peringatan">
+  Bila akses masih <strong>Terbatas</strong>, Pembimas tidak bisa membuka PDF Anda.
+  Uji dulu: buka tautan di jendela penyamaran (incognito) — bila bisa terbuka, berarti sudah benar.
+</div>
+
+<h2>7. Mengirim laporan</h2>
+<div class="langkah">
+  <ol>
+    <li>Di kartu <strong>Laporan</strong>, tempel tautan tadi pada kolom
+      <strong>Tautan Google Drive (PDF)</strong>.</li>
+    <li>Isi <strong>Catatan penyuluh</strong> bila ada hal yang perlu disampaikan (opsional).</li>
+    <li>Klik <strong>Simpan draf</strong> bila belum yakin, atau <strong>Kirim laporan</strong> bila sudah siap.</li>
+    <li>Setelah dikirim, sistem memberi <strong>nomor laporan</strong>, contoh
+      <span class="kode">LB-KRIS/2026/11/001</span>.</li>
+  </ol>
+</div>
+
+<h2>8. Arti status laporan</h2>
+<table>
+  <thead><tr><th>Status</th><th>Artinya</th><th>Bisa diubah?</th></tr></thead>
+  <tbody>
+    <tr><td>Belum</td><td>Belum ada laporan pada periode itu.</td><td>Ya, isi dan kirim</td></tr>
+    <tr><td>Draf</td><td>Tersimpan, belum dikirim ke Pembimas.</td><td>Ya</td></tr>
+    <tr><td>Dikirim</td><td>Sudah masuk ke Pembimas, menunggu penilaian.</td><td>Tidak (terkunci)</td></tr>
+    <tr><td>Perlu Perbaikan</td><td>Dikembalikan dengan catatan dari Pembimas.</td><td>Ya, perbaiki lalu kirim ulang</td></tr>
+    <tr><td>Diterima</td><td>Laporan disetujui Pembimas.</td><td>Tidak (selesai)</td></tr>
+  </tbody>
+</table>
+
+<h2>9. Bila laporan dikembalikan (Perlu Perbaikan)</h2>
+<ol>
+  <li>Baca <strong>Catatan pembimas</strong> di kartu laporan.</li>
+  <li>Perbaiki PDF di komputer, unggah ulang ke Google Drive (atau ganti isi file yang sama).</li>
+  <li>Bila tautan berubah, tempel tautan baru pada kolom tautan.</li>
+  <li>Klik <strong>Kirim laporan</strong> lagi. Jumlah revisi akan bertambah otomatis.</li>
+</ol>
+
+<h2>10. Hal yang sering ditanyakan</h2>
+<table>
+  <thead><tr><th>Keluhan</th><th>Yang perlu dilakukan</th></tr></thead>
+  <tbody>
+    <tr><td>“Nama pengguna atau kata sandi salah”</td><td>Pastikan memakai NIP tanpa spasi. Bila tetap gagal, minta admin mereset kata sandi.</td></tr>
+    <tr><td>Lupa kata sandi</td><td>Hubungi admin. Admin mereset dari halaman Administrasi menjadi <span class="kode">12345678</span>, lalu Anda ganti lagi di menu Akun.</td></tr>
+    <tr><td>“Belum ada periode”</td><td>Admin belum membuka periode bulan tersebut. Hubungi admin.</td></tr>
+    <tr><td>“Laporan sudah dikirim dan terkunci”</td><td>Laporan sedang/ sudah dinilai. Tunggu Pembimas mengembalikannya bila perlu perbaikan.</td></tr>
+    <tr><td>PDF tidak bisa dibuka Pembimas</td><td>Ulangi langkah 6: akses harus “Siapa saja yang memiliki tautan”.</td></tr>
+    <tr><td>Tabel terpotong di ponsel</td><td>Geser tabel ke samping; kolom lainnya ada di sana.</td></tr>
+  </tbody>
+</table>
+
+<h2>11. Daftar periksa sebelum menekan “Kirim laporan”</h2>
+<ul class="checklist">
+  <li>Rencana dan realisasi bulan ini sudah lengkap.</li>
+  <li>PDF laporan bulan ini sudah diunggah ke Google Drive.</li>
+  <li>Akses file sudah “Siapa saja yang memiliki tautan” dan bisa dibuka di incognito.</li>
+  <li>Tautan sudah ditempel di kolom tautan, bukan tautan folder.</li>
+  <li>Periode yang dipilih sudah benar (bulan dan tahun).</li>
+</ul>
+
+<div class="kaki">
+  <span>Panduan Penyuluh — Laporan Bulanan Penyuluh Agama Kristen &amp; Katolik</span>
+  <span>Versi 26 November 2026</span>
+</div>
+
+</body>
+</html>

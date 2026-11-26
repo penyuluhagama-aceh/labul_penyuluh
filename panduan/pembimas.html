@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<title>Panduan Pembimas — Penilaian Laporan</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 14mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; font-size: 10pt; line-height: 1.45; }
+  .kop { display: flex; align-items: center; gap: 12px; border-bottom: 3px double #065f46; padding-bottom: 10px; }
+  .kop img { height: 56px; width: auto; }
+  .kop .instansi { font-size: 10pt; color: #374151; }
+  .kop .instansi strong { display: block; font-size: 11.5pt; color: #065f46; letter-spacing: .3px; }
+  h1 { font-size: 19pt; margin: 16px 0 2px; color: #065f46; }
+  .sub { color: #4b5563; margin: 0 0 14px; font-size: 10pt; }
+  h2 { break-after: avoid; font-size: 12pt; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #d1d5db; color: #111827; }
+  p { margin: 4px 0; }
+  ol, ul { margin: 4px 0 4px 18px; padding: 0; }
+  li { margin: 3px 0; }
+  .langkah { border: 1px solid #d1d5db; border-left: 4px solid #059669; border-radius: 6px; padding: 7px 9px; margin: 7px 0; break-inside: avoid; }
+  .langkah .judul { font-weight: 600; color: #065f46; margin-bottom: 2px; }
+  .catatan { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 6px; padding: 7px 9px; margin: 7px 0; break-inside: avoid; }
+  .peringatan { background: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 7px 9px; margin: 7px 0; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.5pt; }
+  th, td { border: 1px solid #d1d5db; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; }
+  .kode { font-family: Consolas, "Courier New", monospace; background: #f3f4f6; padding: 0 3px; border-radius: 3px; }
+  .kosong { display: inline-block; min-width: 220px; border-bottom: 1px dashed #6b7280; }
+  .kaki { margin-top: 18px; border-top: 1px solid #d1d5db; padding-top: 6px; font-size: 8.5pt; color: #6b7280; display: flex; justify-content: space-between; }
+  .checklist { list-style: none; margin-left: 0; }
+  .checklist li::before { content: "☐"; margin-right: 6px; color: #065f46; }
+</style>
+</head>
+<body>
+
+<div class="kop">
+  <img src="../Kementerian_Agama_new_logo.png" alt="Logo Kementerian Agama" />
+  <div class="instansi">
+    <strong>KEMENTERIAN AGAMA REPUBLIK INDONESIA</strong>
+    Sistem Laporan Bulanan Penyuluh Agama Kristen dan Katolik Non PNS
+  </div>
+</div>
+
+<h1>Panduan Pembimas</h1>
+<p class="sub">Memeriksa, membuka, dan menilai laporan bulanan penyuluh sesuai satker.</p>
+
+<p><strong>Alamat aplikasi:</strong> <span class="kosong"></span> <em>(diisi admin)</em></p>
+
+<div class="catatan">
+  <strong>Ringkas:</strong> setiap penyuluh mengirim <strong>satu tautan PDF Google Drive</strong> per bulan.
+  Tugas Pembimas: membuka PDF, memeriksa isinya, lalu memilih <strong>Diterima</strong> atau
+  <strong>Perlu Perbaikan</strong> (wajib disertai catatan).
+</div>
+
+<h2>1. Masuk ke aplikasi</h2>
+<div class="langkah">
+  <div class="judul">Akun terpisah per satker</div>
+  <ol>
+    <li>Buka alamat aplikasi, pilih <strong>Masuk</strong>.</li>
+    <li>Isi <strong>Nama pengguna</strong> dan <strong>Kata sandi</strong> yang diberikan admin.</li>
+    <li>Pembimas Kristen memakai akun <span class="kode">pemkris</span>, Pembimas Katolik memakai
+      <span class="kode">pemkat</span>.</li>
+    <li>Setelah masuk, Anda langsung diarahkan ke halaman <strong>Penilaian</strong>.</li>
+  </ol>
+</div>
+<div class="peringatan">
+  Ganti kata sandi bila masih memakai kata sandi awal: buka menu <strong>Akun</strong>,
+  isi kata sandi saat ini dan kata sandi baru (minimal 8 karakter), lalu simpan.
+</div>
+
+<h2>2. Halaman Penilaian</h2>
+<ul>
+  <li><strong>Pemilih Periode</strong> di kanan atas: pilih bulan yang ingin diperiksa, klik <strong>Tampilkan</strong>.</li>
+  <li><strong>Statistik</strong>: Total penyuluh, Belum kirim, Diterima, dan Perlu perbaikan pada periode itu.</li>
+  <li><strong>Kartu per penyuluh</strong>: nama, NIP, status laporan, nomor laporan, waktu kirim, dan
+    tautan PDF.</li>
+</ul>
+<div class="catatan">
+  Anda hanya melihat penyuluh dari <strong>satker Anda sendiri</strong>. Ini sudah diatur sistem,
+  bukan sekadar tampilan.
+</div>
+
+<h2>3. Membuka dan memeriksa PDF</h2>
+<div class="langkah">
+  <ol>
+    <li>Pada kartu penyuluh, klik <strong>Buka PDF di Google Drive</strong>.</li>
+    <li>PDF terbuka di tab baru. Periksa kelengkapan isinya (identitas, kegiatan, tanggal).</li>
+    <li>Bila tautan tidak bisa dibuka, berarti penyuluh belum membagikan file dengan opsi
+      <strong>“Siapa saja yang memiliki tautan”</strong>. Kembalikan laporan dengan catatan agar diperbaiki.</li>
+  </ol>
+</div>
+
+<h2>4. Memberi keputusan</h2>
+<div class="langkah">
+  <div class="judul">Diterima</div>
+  <ol>
+    <li>Isi <strong>Catatan untuk penyuluh</strong> bila ada apresiasi atau arahan (opsional).</li>
+    <li>Klik <strong>Diterima</strong>. Status laporan berubah dan terkunci untuk penyuluh.</li>
+  </ol>
+</div>
+<div class="langkah">
+  <div class="judul">Perlu Perbaikan (catatan wajib)</div>
+  <ol>
+    <li>Tulis dengan jelas apa yang harus diperbaiki pada kolom <strong>Catatan untuk penyuluh</strong>.</li>
+    <li>Klik <strong>Perlu Perbaikan</strong>.</li>
+    <li>Laporan kembali dapat diubah oleh penyuluh. Setelah dikirim ulang, jumlah revisi bertambah.</li>
+  </ol>
+</div>
+<div class="peringatan">
+  Tombol <strong>Perlu Perbaikan</strong> akan ditolak bila catatan kosong. Tulis catatan yang
+  spesifik, misalnya: “Tautan belum bisa diakses publik” atau “Realisasi minggu ke-3 belum dicantumkan”.
+</div>
+
+<h2>5. Riwayat catatan dan revisi</h2>
+<ul>
+  <li>Catatan yang pernah Anda berikan tampil di kartu penyuluh pada bagian <strong>Riwayat catatan</strong>.</li>
+  <li>Penyuluh juga melihat catatan tersebut di dasbornya, sehingga bisa langsung memperbaiki.</li>
+  <li>Bila laporan sudah dikirim ulang, kartu menampilkan <strong>Revisi ke-2</strong>, ke-3, dan seterusnya.</li>
+</ul>
+
+<h2>6. Arti status pada kartu</h2>
+<table>
+  <thead><tr><th>Status</th><th>Artinya</th><th>Tindakan Pembimas</th></tr></thead>
+  <tbody>
+    <tr><td>Belum kirim</td><td>Penyuluh belum mengirim laporan periode ini.</td><td>Belum ada yang dinilai; ingatkan penyuluh bila perlu.</td></tr>
+    <tr><td>Draf</td><td>Laporan masih disimpan penyuluh, belum dikirim.</td><td>Belum bisa dinilai.</td></tr>
+    <tr><td>Dikirim</td><td>Menunggu penilaian Anda.</td><td>Buka PDF, lalu Diterima / Perlu Perbaikan.</td></tr>
+    <tr><td>Perlu perbaikan</td><td>Sudah dikembalikan, menunggu perbaikan penyuluh.</td><td>Tunggu kiriman ulang.</td></tr>
+    <tr><td>Diterima</td><td>Selesai dan terkunci.</td><td>Tidak ada tindakan lagi.</td></tr>
+  </tbody>
+</table>
+
+<h2>7. Bila memakai akun admin</h2>
+<div class="catatan">
+  Akun admin dapat membuka halaman Penilaian untuk melihat laporan <strong>kedua satker</strong>,
+  tetapi bersifat <strong>hanya lihat</strong>: tombol penilaian tidak muncul. Penilaian tetap
+  menjadi kewenangan Pembimas masing-masing satker.
+</div>
+
+<h2>8. Memakai ponsel</h2>
+<ul>
+  <li>Tampilan penilaian berbentuk kartu; statistik tersusun dua kolom.</li>
+  <li>Tombol <strong>Diterima</strong> dan <strong>Perlu Perbaikan</strong> berada di bagian bawah kartu.</li>
+  <li>Tabel di halaman lain bisa digeser ke samping; muncul petunjuk “Geser tabel ke samping…”.</li>
+</ul>
+
+<h2>9. Hal yang sering ditanyakan</h2>
+<table>
+  <thead><tr><th>Keluhan</th><th>Yang perlu dilakukan</th></tr></thead>
+  <tbody>
+    <tr><td>Penyuluh satker lain tidak muncul</td><td>Memang demikian. Akun Pembimas terikat pada satu satker.</td></tr>
+    <tr><td>Laporan tidak bisa dinilai</td><td>Pastikan statusnya <strong>Dikirim</strong>. Draf dan laporan yang sudah diterima tidak bisa dinilai.</td></tr>
+    <tr><td>Tautan PDF kosong / error</td><td>Minta penyuluh membagikan file dengan akses “Siapa saja yang memiliki tautan”.</td></tr>
+    <tr><td>Salah menilai</td><td>Belum ada pembatalan dari aplikasi. Hubungi admin untuk koreksi di database.</td></tr>
+    <tr><td>Lupa kata sandi</td><td>Hubungi admin untuk pengaturan ulang.</td></tr>
+  </tbody>
+</table>
+
+<h2>10. Daftar periksa sebelum menilai</h2>
+<ul class="checklist">
+  <li>Periode yang dipilih sudah benar (bulan dan tahun).</li>
+  <li>PDF bisa dibuka dan isinya sesuai kegiatan bulan tersebut.</li>
+  <li>Nomor laporan dan waktu kirim sudah sesuai.</li>
+  <li>Catatan ditulis jelas bila memilih Perlu Perbaikan.</li>
+</ul>
+
+
+<h2>Lampiran A — Contoh catatan yang baik</h2>
+<table>
+  <thead><tr><th>Kurang jelas</th><th>Lebih jelas</th></tr></thead>
+  <tbody>
+    <tr><td>“Perbaiki laporannya.”</td><td>“Realisasi tanggal 12 dan 19 November belum dicantumkan; mohon dilengkapi.”</td></tr>
+    <tr><td>“Tautan error.”</td><td>“Tautan Drive belum bisa dibuka publik. Ubah akses menjadi ‘Siapa saja yang memiliki tautan’, lalu kirim ulang.”</td></tr>
+    <tr><td>“PDF salah.”</td><td>“PDF yang dilampirkan masih laporan Oktober. Mohon unggah laporan November.”</td></tr>
+  </tbody>
+</table>
+
+<h2>Lampiran B — Alur singkat penilaian</h2>
+<ol>
+  <li>Penyuluh menekan <strong>Kirim laporan</strong>; status menjadi <strong>Dikirim</strong> dan terkunci.</li>
+  <li>Anda memilih periode, lalu membuka PDF pada kartu penyuluh.</li>
+  <li>Bila isi sudah lengkap: klik <strong>Diterima</strong> — selesai.</li>
+  <li>Bila perlu diperbaiki: tulis catatan, klik <strong>Perlu Perbaikan</strong>.</li>
+  <li>Penyuluh memperbaiki dan mengirim ulang; Anda menilai kembali. Ulangi sampai <strong>Diterima</strong>.</li>
+</ol>
+
+<div class="kaki">
+  <span>Panduan Pembimas — Penilaian Laporan Bulanan</span>
+  <span>Versi 26 November 2026</span>
+</div>
+
+</body>
+</html>

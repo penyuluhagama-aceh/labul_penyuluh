@@ -3,6 +3,7 @@
 **Tanggal:** 23 November 2026
 **Pembaruan:** 24 November 2026 — tanda tangan Pembimas di setiap lampiran + tombol unduh 1 lembar untuk penyuluh
 **Pembaruan:** 26 November 2026 — aplikasi, basis data, akun, dan pengujian alur (lihat bagian 16)
+**Pembaruan:** 26 November 2026 (lanjutan) — reset sandi dari admin, beranda resmi, uji ponsel semua halaman, dan panduan PDF penyuluh & pembimas (bagian 16–17)
 **Status:** Konsep selesai; inti aplikasi sudah berjalan dan teruji (rincian di bagian 16)
 **Penyusun:** Diskusi antara pemilik gagasan dan Buffy (Freebuff)
 
@@ -318,6 +319,9 @@ di footer, sehingga satu lembar bisa diverifikasi tanpa membuka halaman pengesah
 | `hal 1.jpg` | Halaman login SIP2Kat |
 | `Kementerian_Agama_new_logo.png` | Logo untuk kop laporan |
 | `Panduan_Setup_Git_Vercel_Supabase.md` | Panduan langkah demi langkah menyiapkan GitHub, Vercel, Supabase, dan SOP tautan Drive |
+| `Panduan_Penyuluh.pdf` | **Baru**: panduan 3 halaman untuk penyuluh (masuk, rencana, realisasi, PDF + tautan Drive, status, kendala, daftar periksa) |
+| `Panduan_Pembimas.pdf` | **Baru**: panduan 3 halaman untuk pembimas (penilaian, catatan wajib, status, lampiran contoh catatan dan alur) |
+| `panduan/penyuluh.html`, `panduan/pembimas.html` | Sumber HTML kedua panduan; PDF dibuat ulang lewat Chrome headless |
 
 ---
 
@@ -389,7 +393,7 @@ pembeda dari rancangan di bagian 1–15.
 | Halaman | Isi |
 |---|---|
 | `/auth/login` | Login nama pengguna + kata sandi, pesan galat berbahasa Indonesia |
-| `/` | Halaman pengenalan |
+| `/` | Beranda resmi: penjelasan singkat, tombol Masuk, dan tiga kartu peran (Penyuluh, Pembimas, Admin) |
 | `/dashboard` | Profil, pemilih periode, kartu laporan (status/nomor/tautan Drive), catatan pembimas, tabel & form rencana/realisasi, simpan draf / kirim |
 | `/pembimas` | Filter periode, statistik, kartu per penyuluh, tautan pratinjau Drive, Diterima / Perlu Perbaikan (catatan wajib), riwayat catatan; admin hanya-lihat |
 | `/admin` | Buat/buka/tutup periode, ubah satker & status akun, **buat akun penyuluh baru** (nama, NIP, satker, wilayah, unit kerja), **reset kata sandi** penyuluh ke 12345678 |
@@ -418,8 +422,10 @@ Diuji di browser (Chrome headless, sesi login nyata) dan lewat API dengan token 
 | Penyuluh mengubah laporan setelah dikirim | Ditolak |
 | Admin membuat akun penyuluh, login dengan akun baru | Berhasil |
 | Admin menonaktifkan/mengaktifkan akun | Berhasil |
+| Admin mereset kata sandi penyuluh (sandi diubah → direset → login `12345678`) | Berhasil |
 | Ganti kata sandi: sandi lama salah, konfirmasi beda, sukses, login sandi baru | Sesuai harapan |
-| Tampilan ponsel 390px (semua halaman) | Tidak ada geser horizontal |
+| Tampilan ponsel 390px, 12 halaman (beranda, auth, dasbor, pembimas, admin, akun) | Semua `clientWidth`/`scrollWidth` 390, tanpa luapan; tanpa error runtime |
+| Tabel admin 390px setelah perbaikan | Wadah 308px, isi 520px & 822px (benar-benar bisa digeser), tinggi baris 85px → 49px |
 
 Data uji (rencana, realisasi, laporan, catatan) sudah dibersihkan. Yang tersisa hanya
 periode November 2026 untuk kedua satker berstatus buka.
@@ -432,6 +438,12 @@ periode November 2026 untuk kedua satker berstatus buka.
 - Petunjuk “Geser tabel ke samping…” muncul di bawah tabel pada layar <640px.
 - Nama aplikasi tidak terlipat di ponsel; tombol Logout menjadi ikon di layar kecil.
 - Pesan simpan akun admin tidak lagi menyebut aktif/nonaktif bila hanya satker yang diubah.
+- Kartu penilaian pembimas dipadatkan di ponsel: statistik dua kolom, tombol penilaian
+  menempel di kaki kartu agar tidak perlu menggulir jauh.
+- Tabel admin diberi lebar minimum (periode 520px, akun 640px) dan nama/NIP satu baris,
+  sehingga petunjuk geser sesuai kenyataan (sebelumnya tabel menyempit dan membungkus teks).
+- Beranda bawaan Supabase/Next.js (“The fastest way to build apps…”) diganti beranda
+  aplikasi berbahasa Indonesia; diuji 390px tanpa luapan.
 
 ### 16.7 Konfigurasi dan operasional
 
@@ -454,6 +466,9 @@ periode November 2026 untuk kedua satker berstatus buka.
 | `602c37d` | Buat akun penyuluh dari halaman admin |
 | `0faed4b` | Petunjuk geser tabel untuk ponsel |
 | `7f7a166` | Halaman ubah kata sandi |
+| `5091bac` | Reset kata sandi penyuluh dari halaman admin |
+| `d663d59` | Kartu penilaian dipadatkan di ponsel |
+| `7a63aa0` | Beranda resmi + tabel admin bisa digeser |
 
 ### 16.9 Yang belum dikerjakan
 
@@ -462,4 +477,40 @@ periode November 2026 untuk kedua satker berstatus buka.
 - Tombol “Uji Tautan” Drive dan “Salin minggu lalu” pada form rencana/realisasi.
 - Tombol unduh rekap di halaman pembimas (syarat: semua laporan diterima).
 - Peringatan otomatis di dasbor bila pengguna masih memakai kata sandi awal.
-- Panduan 1 halaman untuk penyuluh (cara membuat PDF dan membagikan tautan Drive).
+- Halaman lupa kata sandi mandiri untuk akun beremail internal. Sementara ini alurnya lewat
+  admin (tombol Reset sandi); usulan berikutnya: formulir permintaan + daftar permintaan di
+  halaman admin, memakai `log_aktivitas` tanpa tabel baru.
+- Panduan versi bergambar (tangkapan layar tiap langkah); versi sekarang berupa teks + tabel.
+
+---
+
+## 17. Panduan Cetak (PDF)
+
+Dua panduan dibuat dari HTML lalu dicetak ke PDF dengan Chrome, sehingga bisa diperbarui
+kapan saja tanpa aplikasi tambahan.
+
+| Berkas | Untuk | Isi pokok |
+|---|---|---|
+| `Panduan_Penyuluh.pdf` (3 hlm) | Penyuluh | Masuk dengan NIP, ganti sandi, dasbor, rencana, realisasi, menyiapkan PDF, membagikan tautan Drive, mengirim, arti status, perbaikan, tanya jawab, daftar periksa |
+| `Panduan_Pembimas.pdf` (3 hlm) | Pembimas Kristen/Katolik | Masuk, halaman penilaian, membuka PDF, Diterima / Perlu Perbaikan + catatan wajib, riwayat revisi, status, akun admin hanya-lihat, ponsel, tanya jawab, lampiran contoh catatan dan alur |
+
+Cara membuat ulang setelah HTML diubah (dari folder proyek):
+
+```bash
+CHROME="/c/Program Files/Google/Chrome/Application/chrome.exe"
+"$CHROME" --headless=new --disable-gpu --no-pdf-header-footer \
+  --print-to-pdf="$PWD/Panduan_Penyuluh.pdf" "file://$PWD/panduan/penyuluh.html"
+"$CHROME" --headless=new --disable-gpu --no-pdf-header-footer \
+  --print-to-pdf="$PWD/Panduan_Pembimas.pdf" "file://$PWD/panduan/pembimas.html"
+```
+
+Catatan:
+
+- Kedua panduan memakai kop Kementerian Agama (`Kementerian_Agama_new_logo.png`), ukuran A4,
+  margin 15–16 mm, dan tanpa header/footer bawaan Chrome.
+- Kolom “Alamat aplikasi” sengaja dikosongkan agar diisi tangan atau ditambahkan setelah
+  alamat Vercel final; ubah di `panduan/*.html` lalu cetak ulang.
+- Hasil cetak diperiksa per halaman (3 + 3 halaman, tanpa halaman kosong). Tabel status
+  panduan penyuluh berlanjut ke halaman berikutnya dengan baris judul yang terulang; tabel
+  tanya jawab tetap utuh dalam satu halaman.
+- Bila panduan dibagikan lewat WhatsApp, kirim berkas PDF-nya langsung (bukan tautan HTML).
