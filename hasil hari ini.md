@@ -1,0 +1,340 @@
+# Hasil Diskusi — Sistem Laporan Bulanan Penyuluh
+
+**Tanggal:** 23 November 2026
+**Pembaruan:** 24 November 2026 — tanda tangan Pembimas di setiap lampiran + tombol unduh 1 lembar untuk penyuluh
+**Status:** Konsep selesai, siap dieksekusi
+**Penyusun:** Diskusi antara pemilik gagasan dan Buffy (Freebuff)
+
+> Dokumen ini merangkum seluruh hasil tanya jawab, keputusan yang sudah disepakati,
+> rancangan teknis, dan langkah eksekusi. Bisa langsung dibaca ulang besok sebelum mulai kerja.
+
+---
+
+## 1. Ringkasan Singkat
+
+Kita akan membangun **sistem database Laporan Bulanan Penyuluh** untuk Penyuluh Agama
+Kristen dan Katolik Non PNS, sebagai pengganti E-Pakris dan SIP2Kat yang berhenti karena
+biaya maintenance tahunan.
+
+Kunci penghematannya: **penyuluh tidak mengunggah file ke server kita**, cukup menempelkan
+**tautan Google Drive** berisi PDF laporan bulanannya. Server kita hanya menyimpan data dan
+menampilkan PDF itu lewat penampil bawaan Google Drive, sehingga biaya penyimpanan dan
+bandwidth mendekati nol.
+
+**Perkiraan biaya operasional: Rp 0** (kecuali domain sendiri, opsional ±Rp 150–200 rb/tahun).
+
+---
+
+## 2. Latar Belakang dan Masalah
+
+| Hal | Keterangan |
+|---|---|
+| Aplikasi lama | E-Pakris (Kristen) dan SIP2Kat (Katolik) |
+| Penyebab berhenti | Developer meminta biaya maintenance tahunan |
+| Masalah utama | Penyimpanan file (foto kegiatan) terus membengkak |
+| Skala pengguna | ±25 penyuluh Kristen + ±3 penyuluh Katolik (bisa berubah) |
+| Pola kerja | 4 pertemuan/minggu → ±16 pertemuan/bulan per penyuluh |
+| Kelompok binaan | Bebas (ditentukan masing-masing penyuluh) |
+
+### Hitungan yang menjelaskan biaya lama
+
+Dari tangkapan layar SIP2Kat, setiap realisasi mewajibkan **4 unggahan foto**
+(Daftar Hadir, Materi, Foto Peserta, Foto Penyuluh):
+
+- 28 penyuluh × 16 pertemuan = **±448 realisasi/bulan**
+- × 4 foto = **±1.792 foto/bulan**
+- ±500 KB/foto → **±900 MB/bulan → ±10,8 GB/tahun**
+
+Itulah yang membuat aplikasi lama mahal. Dengan tautan Drive, 10,8 GB/tahun itu pindah ke
+akun Google masing-masing penyuluh (kuota gratis 15 GB/orang), bukan ke server kita.
+
+---
+
+## 3. Keputusan yang Sudah Disepakati
+
+| No | Keputusan | Keterangan |
+|---|---|---|
+| 1 | **1 file PDF per bulan per penyuluh** | Bukan banyak file, bukan folder |
+| 2 | **Rekap dibuat sistem (Cara A)** | Tidak menggabung PDF asli dari Drive; lebih ringan dan seragam |
+| 3 | **Menu Pembayaran dihapus** | Honorarium tidak termasuk lingkup |
+| 4 | **Satu sistem untuk Kristen dan Katolik** | Dibedakan lewat satker, bukan dua aplikasi |
+| 5 | **2 akun pembimas, terpisah per satker** | Model A: masing-masing menilai kelompoknya sendiri |
+| 6 | **Foto tidak diunggah** | Diganti tautan Google Drive (PDF laporan bulanan) |
+| 7 | **Tombol Diterima / Perlu Perbaikan** | Dengan catatan wajib saat mengembalikan laporan |
+| 8 | **Tombol unduh laporan gabungan** | Muncul setelah semua laporan periode itu diterima |
+| 9 | **TTD Pembimas di setiap lampiran** | Di bawah tabel tiap lampiran, disertai pernyataan persetujuan |
+| 10 | **Kode verifikasi per penyuluh** | Contoh: `LB-KAT/2026/11/001-L2` (turunan dari nomor laporan) |
+| 11 | **Tombol unduh 1 lembar di akun penyuluh** | Penyuluh mengunduh lampiran miliknya sendiri, 1 halaman |
+
+### Catatan tentang 2 akun pembimas
+
+Dipilih **Model A (terpisah per satker)** karena:
+
+- Pembimas Kristen menilai 25 laporan Kristen; Pembimas Katolik menilai 3 laporan Katolik.
+- Tidak ada laporan yang tertahan jika salah satu pembimas cuti/dinas luar.
+- Bisa diubah menjadi "siapa cepat dia dapat" kapan saja tanpa mengubah struktur data.
+
+---
+
+## 4. Prinsip Desain
+
+1. **Ringan**: tidak ada unggahan berkas, tidak ada penyimpanan permanen di server.
+2. **Tidak memaksa mengisi**: penyuluh boleh hanya mengirim tautan PDF, atau sekalian mengisi
+   rencana/realisasi untuk rekap statistik pembimas.
+3. **Kunci setelah kirim**: tautan tidak bisa diubah setelah dikirim, kecuali laporan
+   dikembalikan (Perlu Perbaikan).
+4. **Rapi dan dapat diaudit**: setiap keputusan mencatat siapa, kapan, dan alasannya.
+5. **Murah dirawat**: memakai layanan gratis, data di Postgres standar agar mudah dipindah.
+
+---
+
+## 5. Arsitektur Teknis (Usulan)
+
+| Bagian | Pilihan | Biaya |
+|---|---|---|
+| Aplikasi web (frontend + backend) | Next.js (App Router) | Rp 0 |
+| Hosting | Vercel — paket Hobby | Rp 0 |
+| Database | Supabase (PostgreSQL) | Rp 0 |
+| Login / autentikasi | Supabase Auth (email + kata sandi) | Rp 0 |
+| Penyimpanan berkas | Google Drive masing-masing penyuluh | Rp 0 |
+| Pembuatan PDF | `@react-pdf/renderer` (JS murni, jalan di Vercel) | Rp 0 |
+| QR verifikasi | `qrcode` (JS) | Rp 0 |
+| Domain | subdomain `xxx.vercel.app` — atau domain sendiri | Rp 0 / ±Rp 175 rb/th |
+
+**Alternatif paling tahan mati:** Google Apps Script + Google Sheets (dijalankan dari akun
+Google Kemenag). Tidak ada free tier yang bisa di-pause, tapi tampilan lebih terbatas dan
+pembuatan PDF bertanda tangan lebih repot. Cadangan bila Supabase/Vercel dirasa berisiko.
+
+### Catatan penting soal "gratis"
+
+- Supabase free tier **di-pause** bila tidak ada aktivitas ±7 hari; bisa dihidupkan kembali,
+  tapi ada jeda saat pertama dibuka.
+- Free tier bisa berubah kebijakan kapan saja → simpan data pada Postgres standar.
+- **Harus ada satu orang pemilik akun** (Vercel + Supabase) sebagai pengganti peran developer.
+- Jangan simpan NIK/alamat rumah lengkap (UU PDP). Cukup nama, NIP, wilayah, kontak kerja.
+
+---
+
+## 6. Rancangan Database
+
+Delapan "buku catatan" yang saling merujuk:
+
+| # | Tabel | Kolom inti |
+|---|---|---|
+| 1 | **pengguna** | id, nama, nip, email, kata_sandi, peran (`penyuluh`/`pembimas`/`admin`), satker (`kristen`/`katolik`), wilayah_binaan, aktif |
+| 2 | **periode** | id, bulan, tahun, satker, status (`buka`/`tutup`), tanggal_tutup |
+| 3 | **rencana** | id, penyuluh_id, periode_id, judul, tanggal, materi, jenis (`daring`/`luring`), tempat, jumlah_umat, pokbin |
+| 4 | **realisasi** | id, rencana_id (opsional), tanggal, jam_mulai, jam_selesai, materi, jenis, tempat, jumlah_umat, pokbin |
+| 5 | **laporan_bulanan** | id, penyuluh_id, periode_id, **link_drive**, catatan, status, dinilai_oleh, tanggal_keputusan, jumlah_revisi, nomor_laporan, kode_verifikasi |
+| 6 | **catatan_perbaikan** | id, laporan_id, penilai_id, isi, tanggal, sudah_diperbaiki |
+| 7 | **tanda_tangan** | pengguna_id, gambar (PNG), jabatan, nip |
+| 8 | **log_aktivitas** | id, pengguna_id, aksi, objek, waktu |
+
+**Aturan penting**
+
+- Satu laporan per penyuluh per periode (unik).
+- `link_drive` wajib berupa tautan **file** PDF, bukan folder — supaya ekspor mudah.
+- Berkas di Drive harus di-share **"Siapa saja yang memiliki link"**.
+- `nomor_laporan` otomatis, contoh: `LB-KAT/2026/11/001`.
+
+---
+
+## 7. Alur Status
+
+```
+Draf  →  Dikirim  →  [Dibaca pembimas]  →  Diterima
+                                        →  Perlu Perbaikan (catatan wajib)
+                                              ↓
+                                       penyuluh perbaiki → kirim ulang
+                                       (revisi ke-2, ke-3, ...)
+```
+
+| Status | Bisa diubah penyuluh? | Tampil di rekap? |
+|---|---|---|
+| Draf | Ya | Tidak |
+| Dikirim | Tidak (terkunci) | Belum |
+| Diterima | Tidak | Ya |
+| Perlu Perbaikan | Ya | Tidak |
+
+---
+
+## 8. Hak Akses per Peran
+
+| Peran | Kewenangan |
+|---|---|
+| **Penyuluh** | Kelola profil, isi rencana/realisasi, tempel tautan Drive, kirim, perbaiki bila dikembalikan |
+| **Pembimas** | Lihat laporan satker-nya, buka PDF, beri catatan, Diterima / Perlu Perbaikan, unduh rekap periode |
+| **Admin** | Kelola pengguna, periode, satker; tandai penyuluh "tidak wajib lapor" (cuti/sakit); lihat log |
+
+---
+
+## 9. Aturan Tombol Unduh Laporan Gabungan
+
+Tombol muncul di dashboard pembimas **hanya jika**:
+
+> Semua penyuluh aktif pada periode tersebut berstatus **Diterima**,
+> atau ditandai **"tidak wajib lapor"** oleh admin.
+
+Hasilnya **satu file PDF** (contoh: 3 penyuluh = 5 halaman; 28 penyuluh ± 30 halaman).
+
+### 9a. Unduhan untuk penyuluh (per orang)
+
+Selain tombol gabungan di atas, penyuluh punya tombol **"Unduh laporan saya (PDF)"**
+di akunnya sendiri. Aturannya:
+
+> Tombol hanya aktif bila laporan penyuluh tersebut berstatus **Diterima**.
+> Saat Draf atau Perlu Perbaikan, tombol belum ada.
+
+Hasilnya **1 lembar khusus nama penyuluh itu**: identitas, tautan Drive, tabel kegiatan,
+catatan penyuluh, kode verifikasi, serta tanda tangan dan pernyataan persetujuan Pembimas.
+Tidak ada berkas yang disimpan di server — lembar ini dirender saat tombol diklik, jadi
+penyuluh bisa mengunduh ulang kapan saja tanpa menambah penyimpanan.
+
+Nama berkas yang disarankan: `Laporan-November-2026-Nama-Penyuluh.pdf`.
+
+---
+
+## 10. Struktur PDF Hasil (Sudah Dibuat Contohnya)
+
+File contoh: **`contoh-laporan-bulanan-gabungan.pdf`** (5 halaman, data fiktif)
+
+| Halaman | Isi |
+|---|---|
+| 1 | Kop Kementerian Agama + logo, judul, periode, **A. Rekapitulasi** (nama, NIP, wilayah, jumlah kegiatan, umat terbina, tanggal kirim, status), **B. Ringkasan** (jumlah penyuluh, kegiatan, daring/luring, umat, % penerimaan), **C. Sebaran per pekan**, catatan |
+| 2 | **Lembar Pengesahan**: riwayat pemeriksaan & persetujuan, pernyataan, **QR kode verifikasi**, blok tanda tangan pembimas (jabatan, ttd, nama, NIP) |
+| 3–5 | **Lampiran per penyuluh**: identitas, tautan Drive, tabel 16 kegiatan (tanggal, materi, jenis, tempat, umat, jam), catatan penyuluh, **kode verifikasi**, dan **TTD Pembimas + pernyataan persetujuan** |
+
+Sumber pembuat contoh: `pdf-sample/build_laporan.py` (data contoh + template HTML),
+dirender dengan Chrome headless. Berguna sebagai acuan tata letak saat membuat versi
+sesungguhnya dengan `@react-pdf/renderer`.
+
+**Catatan tanda tangan:** pada contoh dipakai font tulisan tangan sebagai pengganti.
+Di aplikasi sungguhan: pembimas mengunggah **gambar tanda tangan PNG sekali** di profil,
+lalu sistem menempelkannya + nama + NIP + tanggal + QR. Ini **bukan** tanda tangan
+elektronik tersertifikasi (PSrE/BSrE), cukup untuk administrasi internal.
+
+**Tanda tangan di setiap lampiran:** blok TTD yang sama ditempel di bawah tabel tiap
+penyuluh, disertai kalimat *"Dengan ditandatanganinya laporan ini, maka Pembimas menyetujui
+laporan penyuluhan tersebut."* Halaman 2 (Lembar Pengesahan) tetap dipertahankan sebagai
+induk pengesahan periode, sedangkan TTD di lampiran berfungsi sebagai salinan per orang —
+supaya halaman itu tetap sah bila dicetak atau dipisah dari bundelnya.
+
+**Kode verifikasi per lampiran:** setiap lembar memakai kode turunan dari nomor laporan,
+misalnya `LB-KAT/2026/11/001-L2` untuk penyuluh ke-2. Kode tercetak di tabel identitas dan
+di footer, sehingga satu lembar bisa diverifikasi tanpa membuka halaman pengesahan.
+
+---
+
+## 11. Risiko dan Mitigasi
+
+| Risiko | Dampak | Mitigasi |
+|---|---|---|
+| Penyuluh salah set izin Drive ("Terbatas") | PDF tidak bisa dibuka pembimas | Panduan bergambar + tombol "Uji Tautan" saat kirim |
+| Isi file diganti setelah dinilai | Laporan tidak otentik | Kunci setelah Dikirim; simpan tanggal + jumlah revisi |
+| File dihapus/dipindah pemilik | Laporan hilang | Edukasi: jangan hapus; opsi arsip menyusul |
+| Drive akun organisasi membatasi embed | PDF minta login | Wajib akun Google pribadi/gratis |
+| Supabase free tier di-pause | Aplikasi tidak langsung terbuka | Pemilik akun tahu cara membangunkan; alternatif Apps Script |
+| Free tier berubah kebijakan | Biaya tiba-tiba muncul | Data di Postgres standar, mudah pindah |
+| Data pribadi berlebihan | Risiko UU PDP | Simpan data minimum saja |
+
+---
+
+## 12. Langkah Eksekusi (Besok/Lusa)
+
+### Persiapan data (dikumpulkan dulu, dari sisi pengguna)
+
+- [ ] Daftar 25 penyuluh Kristen + 3 Katolik: nama, NIP, wilayah binaan, unit kerja
+- [ ] Nama & NIP pembimas Kristen dan Katolik
+- [ ] Gambar **tanda tangan** kedua pembimas (PNG)
+- [ ] Teks kop instansi resmi (nama kantor, alamat, telepon, laman, surel)
+- [ ] Logo Kementerian Agama resolusi tinggi (sudah ada: `Kementerian_Agama_new_logo.png`)
+- [ ] Kesepakatan SOP tautan Drive: 1 PDF per bulan, nama file, izin "Siapa saja yang memiliki link"
+
+### Fase 1 — Fondasi
+
+- [ ] Buat akun Vercel + Supabase (gratis)
+- [ ] Inisialisasi proyek Next.js + Tailwind, simpan di Git
+- [ ] Hubungkan ke Supabase, isi `.env.local`
+- [ ] Buat 8 tabel + relasi, aktifkan Row Level Security per satker
+
+### Fase 2 — Login dan peran
+
+- [ ] Login email + kata sandi lewat Supabase Auth
+- [ ] Middleware pembatas peran (penyuluh / pembimas / admin)
+- [ ] Penyuluh hanya melihat datanya sendiri; pembimas hanya satker-nya
+
+### Fase 3 — Halaman Penyuluh
+
+- [ ] Profil (nama, NIP, wilayah, unit kerja)
+- [ ] Pilih periode → isi rencana & realisasi (16 entri), dengan tombol **"Salin minggu lalu"**
+- [ ] Tempel tautan Drive + tombol **"Uji Tautan"**
+- [ ] Simpan draf → Kirim (status terkunci)
+- [ ] Tombol **"Unduh laporan saya (PDF)"** — aktif setelah laporan berstatus Diterima
+
+### Fase 4 — Halaman Pembimas
+
+- [ ] Dashboard: kartu Sudah/Belum kirim, filter periode & satker
+- [ ] Daftar laporan + buka PDF lewat `drive.google.com/file/d/{ID}/preview`
+- [ ] Tombol **Diterima** dan **Perlu Perbaikan** (catatan wajib)
+- [ ] Riwayat revisi per laporan
+
+### Fase 5 — Ekspor PDF & verifikasi
+
+- [ ] Generator PDF mengikuti tata letak `contoh-laporan-bulanan-gabungan.pdf`
+- [ ] TTD + pernyataan persetujuan di tiap lampiran, kode verifikasi per penyuluh
+- [ ] Tanda tangan PNG pembimas + QR + nomor laporan
+- [ ] Halaman publik `/verifikasi/{kode}` untuk memeriksa keaslian
+
+### Fase 6 — Uji coba dan peluncuran
+
+- [ ] Uji dengan 3 penyuluh (1 Kristen, 1 Katolik, 1 skenario perbaikan)
+- [ ] Deploy ke Vercel, pasang domain bila ada
+- [ ] Panduan 1 halaman untuk penyuluh (cara buat PDF, cara share Drive, cara tempel tautan)
+
+---
+
+## 13. Yang Masih Perlu Diputuskan
+
+1. **Nama sistem** — tetap "Laporan Bulanan Penyuluh", atau nama lain?
+2. **Domain** — pakai subdomain gratisan atau beli domain sendiri?
+3. **Peran admin** — apakah dipisah dari pembimas, atau pembimas sekaligus admin?
+4. **Isi rencana/realisasi** — wajib diisi, atau opsional (boleh hanya tautan PDF)?
+5. **Tenggat pengiriman** — tanggal berapa setiap bulan, dan apakah periode otomatis terkunci?
+6. **Nomor laporan** — format resmi yang diinginkan kantor (contoh di atas masih usulan).
+
+---
+
+## 14. Berkas di Folder Ini
+
+| Berkas | Keterangan |
+|---|---|
+| `Konsep_Project_Laporan_Bulanan_Penyuluh.pdf` | Konsep awal (masih memakai unggah foto) |
+| `laporan-bulanan-contoh.pdf` | Contoh format laporan per penyuluh |
+| `contoh-laporan-bulanan-gabungan.pdf` | **Hasil baru**: contoh rekap gabungan + pengesahan (5 halaman, tiap lampiran bertanda tangan) |
+| `contoh-unduhan-penyuluh-2.pdf` | **Baru**: contoh 1 lembar unduhan penyuluh (lampiran + TTD + pernyataan + kode verifikasi) |
+| `pdf-sample/build_laporan.py` | Sumber pembuat contoh PDF (data fiktif + template; gabungan & per penyuluh) |
+| `tampilan *.jpg` | Tangkapan layar aplikasi SIP2Kat lama sebagai acuan fitur |
+| `hal 1.jpg` | Halaman login SIP2Kat |
+| `Kementerian_Agama_new_logo.png` | Logo untuk kop laporan |
+| `Panduan_Setup_Git_Vercel_Supabase.md` | Panduan langkah demi langkah menyiapkan GitHub, Vercel, Supabase, dan SOP tautan Drive |
+
+---
+
+## 15. Perubahan dari Konsep Awal
+
+Konsep awal mewajibkan **unggah foto kegiatan**. Setelah dihitung, itu penyebab utama
+pembengkakan biaya. Keputusan baru: **foto diganti tautan Google Drive**. Dengan begitu
+aplikasi menjadi lebih sederhana, lebih murah, dan lebih tahan lama — tanpa kehilangan
+bukti kegiatan, karena dokumen asli tetap tersimpan di akun masing-masing penyuluh.
+
+Perubahan lain: menu **Pembayaran dihapus**, dan alur verifikasi disederhanakan langsung
+ke pembimas (tanpa lapisan admin/verifikator terpisah).
+
+### Pembaruan 24 November 2026
+
+- Tanda tangan Pembimas kini ada di **setiap lampiran penyuluh**, bukan hanya di Lembar
+  Pengesahan, lengkap dengan pernyataan persetujuan di bawahnya.
+- Setiap lembar lampiran punya **kode verifikasi sendiri**, sehingga sah bila dicetak atau
+  dipisah dari bundel periode.
+- Penyuluh dapat **mengunduh 1 lembar** laporan miliknya dari akunnya setelah laporan
+  diterima; halaman pengesahan periode tetap menjadi induk dokumen gabungan.

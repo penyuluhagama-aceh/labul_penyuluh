@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan Bulanan Maria Theresia Wulandari, S.Fil - November 2026</title>
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 9pt;
+  color: #111;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.page {
+  width: 210mm;
+  height: 296mm;
+  padding: 13mm 16mm 14mm 16mm;
+  position: relative;
+  page-break-after: always;
+  overflow: hidden;
+}
+.page:last-child { page-break-after: auto; }
+
+/* ---------- KOP ---------- */
+.kop { display: flex; align-items: center; gap: 5mm; }
+.kop-logo { width: 21mm; height: 21mm; object-fit: contain; }
+.kop-teks { flex: 1; text-align: center; line-height: 1.25; }
+.kop-1 { font-size: 12.5pt; font-weight: bold; letter-spacing: 0.3px; }
+.kop-2 { font-size: 13.5pt; font-weight: bold; letter-spacing: 0.3px; }
+.kop-3 { font-size: 7.8pt; color: #333; }
+.garis-ganda {
+  border-top: 2.6px solid #111;
+  border-bottom: 1px solid #111;
+  height: 3px;
+  margin: 2mm 0 5mm 0;
+}
+
+/* ---------- JUDUL ---------- */
+.judul-blok { text-align: center; margin-bottom: 5mm; }
+.judul {
+  font-size: 13pt; font-weight: bold; text-decoration: underline;
+  letter-spacing: 0.4px;
+}
+.subjudul { font-size: 10.5pt; font-weight: bold; margin-top: 1mm; }
+.periode { font-size: 9pt; margin-top: 1.2mm; color: #333; }
+
+.pengantar {
+  font-size: 9pt; line-height: 1.55; text-align: justify;
+  margin: 0 0 4mm 0;
+}
+
+.sub-judul {
+  font-size: 9.2pt; font-weight: bold; margin: 4mm 0 2mm 0;
+  letter-spacing: 0.2px;
+}
+.kecil-judul { margin-top: 3.5mm; }
+
+/* ---------- TABEL ---------- */
+.tbl { width: 100%; border-collapse: collapse; font-size: 8.4pt; }
+.tbl th, .tbl td { border: 0.7px solid #444; padding: 1.6mm 1.5mm; vertical-align: middle; }
+.tbl thead th {
+  background: #e8edf4; font-weight: bold; text-align: center;
+  font-size: 8.2pt; line-height: 1.2;
+}
+.tbl tbody td { line-height: 1.3; }
+.tbl tfoot td { background: #f4f6f9; font-size: 8.4pt; padding: 1.4mm; }
+.c { text-align: center; }
+.kecil { font-size: 7.4pt; color: #444; }
+
+.badge {
+  display: inline-block; padding: 0.7mm 2.2mm; border-radius: 1.5mm;
+  background: #dff0e2; color: #16603a; border: 0.7px solid #8dc6a2;
+  font-size: 7.2pt; font-weight: bold; letter-spacing: 0.4px;
+}
+
+/* ---------- STATISTIK ---------- */
+.stat td {
+  border: 0.7px solid #b9c4d2; text-align: center; padding: 3mm 1mm;
+  background: #fbfcfe; width: 20%;
+}
+.stat-angka { font-size: 15pt; font-weight: bold; color: #17365f; }
+.stat-label { font-size: 7.2pt; color: #444; margin-top: 1mm; }
+
+.kotak-catatan {
+  margin-top: 6mm; padding: 3mm 4mm; border-left: 3px solid #17365f;
+  background: #f5f7fa; font-size: 8.4pt; line-height: 1.5; text-align: justify;
+}
+
+/* ---------- PENGESAHAN ---------- */
+.pernyataan { font-size: 8.6pt; line-height: 1.55; margin: 0 0 0 5mm; padding: 0; }
+.pernyataan li { margin-bottom: 1.6mm; text-align: justify; }
+
+.ttd-area { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10mm; }
+.ttd-kiri { text-align: center; }
+.ttd-kode { font-size: 7pt; color: #333; margin: 1.5mm 0; letter-spacing: 0.3px; }
+.qr { width: 26mm; height: 26mm; display: block; margin: 0 auto; }
+.ttd-kanan { text-align: center; font-size: 9pt; line-height: 1.5; margin-right: 6mm; }
+.ttd-gambar { margin: 0.5mm 0 0 0; }
+.ttd-font {
+  font-family: "Segoe Script", "Brush Script MT", cursive;
+  font-size: 17pt; color: #102a56; transform: rotate(-4deg);
+  display: inline-block; line-height: 1.1; margin: 2mm 0;
+}
+.tbl.pekan { font-size: 8.4pt; }
+.tbl.pekan td { padding: 1.6mm 1.5mm; }
+.ttd-nama { font-weight: bold; text-decoration: underline; font-size: 9pt; }
+.ttd-nip { font-size: 8.4pt; }
+
+/* ---------- LAMPIRAN ---------- */
+.lampiran-head {
+  border-bottom: 1.6px solid #111; padding-bottom: 2mm; margin-bottom: 4mm;
+}
+.lampiran-judul { font-size: 10pt; font-weight: bold; letter-spacing: 0.3px; }
+.lampiran-sub { font-size: 7.8pt; color: #333; margin-top: 1mm; }
+
+.identitas { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin-bottom: 2mm; }
+.identitas td { padding: 0.9mm 1mm; vertical-align: top; }
+.identitas .lbl { width: 20%; color: #333; }
+.identitas .titik { width: 1.5%; }
+.identitas .link { color: #17365f; font-family: "Courier New", monospace; font-size: 7.8pt; }
+
+.tbl.rinci { font-size: 7.9pt; }
+.tbl.rinci td { padding: 1.25mm 1.4mm; line-height: 1.25; }
+.tbl.rinci thead th { padding: 1.3mm 1mm; }
+
+.catatan-penyuluh {
+  margin-top: 3.5mm; padding: 2.5mm 3mm; background: #f5f7fa;
+  border-left: 2.5px solid #17365f; font-size: 7.9pt; line-height: 1.5;
+  text-align: justify;
+}
+.lbl-catatan { font-weight: bold; }
+
+.mono { font-family: "Courier New", monospace; font-size: 7.9pt; }
+
+/* ---------- TTD PER LAMPIRAN ---------- */
+.ttd-lampiran { display: flex; justify-content: flex-end; margin-top: 3.5mm; }
+.ttd-lampiran-blok {
+  text-align: center; font-size: 8.2pt; line-height: 1.45; margin-right: 5mm;
+}
+.ttd-lampiran-blok .ttd-font { font-size: 14pt; margin: 1mm 0; }
+.ttd-lampiran-blok .ttd-nama { font-size: 8.6pt; }
+.ttd-lampiran-blok .ttd-nip { font-size: 7.8pt; }
+.pernyataan-ttd {
+  margin-top: 2mm; font-size: 7.4pt; font-style: italic; text-align: center;
+  color: #222; line-height: 1.4;
+}
+
+/* ---------- FOOTER ---------- */
+.footer {
+  position: absolute; left: 16mm; right: 16mm; bottom: 7mm;
+  border-top: 0.7px solid #999; padding-top: 1.4mm;
+  font-size: 7pt; color: #444;
+  display: flex; justify-content: space-between;
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="lampiran-head">
+    <div class="lampiran-judul">LAPORAN BULANAN PENYULUH</div>
+    <div class="lampiran-sub">Salinan untuk Maria Theresia Wulandari, S.Fil &nbsp;&middot;&nbsp; Periode November 2026</div>
+  </div>
+
+  <table class="identitas">
+    <tr>
+      <td class="lbl">Nama Penyuluh</td><td class="titik">:</td><td><strong>Maria Theresia Wulandari, S.Fil</strong></td>
+      <td class="lbl">Jumlah Kegiatan</td><td class="titik">:</td><td>16 kegiatan</td>
+    </tr>
+    <tr>
+      <td class="lbl">NIP</td><td class="titik">:</td><td>199001252018022003</td>
+      <td class="lbl">Umat Terbina</td><td class="titik">:</td><td>422 orang</td>
+    </tr>
+    <tr>
+      <td class="lbl">Wilayah Binaan</td><td class="titik">:</td><td>Kecamatan Mekarsari</td>
+      <td class="lbl">Daring / Luring</td><td class="titik">:</td><td>3 / 13</td>
+    </tr>
+    <tr>
+      <td class="lbl">Unit Kerja</td><td class="titik">:</td><td>KUA Kecamatan Mekarsari</td>
+      <td class="lbl">Status</td><td class="titik">:</td><td><span class="badge">DITERIMA</span></td>
+    </tr>
+    <tr>
+      <td class="lbl">Tautan Drive</td><td class="titik">:</td>
+      <td colspan="4" class="link">drive.google.com/file/d/1Mk4Vd8sQz3pLn6RtXa/view</td>
+    </tr>
+    <tr>
+      <td class="lbl">Kode Verifikasi</td><td class="titik">:</td><td class="mono">LB-KAT-2026-11-001-L2</td>
+      <td class="lbl">Tanggal Diterima</td><td class="titik">:</td><td>23 Nov 2026</td>
+    </tr>
+  </table>
+
+  <div class="sub-judul kecil-judul">RINCIAN KEGIATAN BULAN NOVEMBER 2026</div>
+  <table class="tbl rinci">
+    <thead>
+      <tr>
+        <th style="width:5%">No</th>
+        <th style="width:13%">Tanggal</th>
+        <th style="width:33%">Materi Penyuluhan</th>
+        <th style="width:8%">Jenis</th>
+        <th style="width:19%">Tempat</th>
+        <th style="width:8%">Umat</th>
+        <th style="width:14%">Jam</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="c">1</td>
+        <td class="c">Selasa, 3 Nov</td>
+        <td>Iman Katolik Dasar: Doa Bapa Kami</td>
+        <td class="c">Luring</td>
+        <td>Aula Paroki St. Maria</td>
+        <td class="c">25</td>
+        <td class="c">15.00-16.30</td>
+      </tr>
+      <tr>
+        <td class="c">2</td>
+        <td class="c">Rabu, 4 Nov</td>
+        <td>Sakramen Ekaristi dalam Kehidupan Sehari-hari</td>
+        <td class="c">Luring</td>
+        <td>Rumah Umat Wil. St. Fransiskus</td>
+        <td class="c">30</td>
+        <td class="c">08.30-10.00</td>
+      </tr>
+      <tr>
+        <td class="c">3</td>
+        <td class="c">Jumat, 6 Nov</td>
+        <td>Kitab Suci: Perumpamaan Anak yang Hilang</td>
+        <td class="c">Luring</td>
+        <td>Balai Warga Mekarsari</td>
+        <td class="c">22</td>
+        <td class="c">18.30-20.00</td>
+      </tr>
+      <tr>
+        <td class="c">4</td>
+        <td class="c">Sabtu, 7 Nov</td>
+        <td>Keluarga Katolik sebagai Gereja Rumah</td>
+        <td class="c">Daring</td>
+        <td>Aula Paroki St. Maria</td>
+        <td class="c">27</td>
+        <td class="c">15.00-16.30</td>
+      </tr>
+      <tr>
+        <td class="c">5</td>
+        <td class="c">Selasa, 10 Nov</td>
+        <td>Kepedulian Sosial dalam Terang Ajaran Gereja</td>
+        <td class="c">Luring</td>
+        <td>Rumah Umat Wil. St. Fransiskus</td>
+        <td class="c">33</td>
+        <td class="c">08.30-10.00</td>
+      </tr>
+      <tr>
+        <td class="c">6</td>
+        <td class="c">Rabu, 11 Nov</td>
+        <td>Mazmur sebagai Doa Umat Beriman</td>
+        <td class="c">Luring</td>
+        <td>Balai Warga Mekarsari</td>
+        <td class="c">24</td>
+        <td class="c">18.30-20.00</td>
+      </tr>
+      <tr>
+        <td class="c">7</td>
+        <td class="c">Jumat, 13 Nov</td>
+        <td>Peran Orang Muda Katolik di Paroki</td>
+        <td class="c">Luring</td>
+        <td>Aula Paroki St. Maria</td>
+        <td class="c">19</td>
+        <td class="c">15.00-16.30</td>
+      </tr>
+      <tr>
+        <td class="c">8</td>
+        <td class="c">Sabtu, 14 Nov</td>
+        <td>Persiapan Masa Adven dan Makna Penantian</td>
+        <td class="c">Luring</td>
+        <td>Rumah Umat Wil. St. Fransiskus</td>
+        <td class="c">29</td>
+        <td class="c">08.30-10.00</td>
+      </tr>
+      <tr>
+        <td class="c">9</td>
+        <td class="c">Selasa, 17 Nov</td>
+        <td>Iman Katolik Dasar: Doa Bapa Kami</td>
+        <td class="c">Luring</td>
+        <td>Balai Warga Mekarsari</td>
+        <td class="c">31</td>
+        <td class="c">18.30-20.00</td>
+      </tr>
+      <tr>
+        <td class="c">10</td>
+        <td class="c">Rabu, 18 Nov</td>
+        <td>Sakramen Ekaristi dalam Kehidupan Sehari-hari</td>
+        <td class="c">Daring</td>
+        <td>Aula Paroki St. Maria</td>
+        <td class="c">26</td>
+        <td class="c">15.00-16.30</td>
+      </tr>
+      <tr>
+        <td class="c">11</td>
+        <td class="c">Jumat, 20 Nov</td>
+        <td>Kitab Suci: Perumpamaan Anak yang Hilang</td>
+        <td class="c">Luring</td>
+        <td>Rumah Umat Wil. St. Fransiskus</td>
+        <td class="c">23</td>
+        <td class="c">08.30-10.00</td>
+      </tr>
+      <tr>
+        <td class="c">12</td>
+        <td class="c">Sabtu, 21 Nov</td>
+        <td>Keluarga Katolik sebagai Gereja Rumah</td>
+        <td class="c">Luring</td>
+        <td>Balai Warga Mekarsari</td>
+        <td class="c">28</td>
+        <td class="c">18.30-20.00</td>
+      </tr>
+      <tr>
+        <td class="c">13</td>
+        <td class="c">Selasa, 24 Nov</td>
+        <td>Kepedulian Sosial dalam Terang Ajaran Gereja</td>
+        <td class="c">Luring</td>
+        <td>Aula Paroki St. Maria</td>
+        <td class="c">34</td>
+        <td class="c">15.00-16.30</td>
+      </tr>
+      <tr>
+        <td class="c">14</td>
+        <td class="c">Rabu, 25 Nov</td>
+        <td>Mazmur sebagai Doa Umat Beriman</td>
+        <td class="c">Daring</td>
+        <td>Rumah Umat Wil. St. Fransiskus</td>
+        <td class="c">21</td>
+        <td class="c">08.30-10.00</td>
+      </tr>
+      <tr>
+        <td class="c">15</td>
+        <td class="c">Jumat, 27 Nov</td>
+        <td>Peran Orang Muda Katolik di Paroki</td>
+        <td class="c">Luring</td>
+        <td>Balai Warga Mekarsari</td>
+        <td class="c">20</td>
+        <td class="c">18.30-20.00</td>
+      </tr>
+      <tr>
+        <td class="c">16</td>
+        <td class="c">Sabtu, 28 Nov</td>
+        <td>Persiapan Masa Adven dan Makna Penantian</td>
+        <td class="c">Luring</td>
+        <td>Aula Paroki St. Maria</td>
+        <td class="c">30</td>
+        <td class="c">15.00-16.30</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="catatan-penyuluh">
+    <span class="lbl-catatan">Catatan Penyuluh:</span> Tidak ada kendala berarti. Materi disampaikan sesuai jadwal dan seluruh kelompok binaan aktif mengikuti pendampingan.
+  </div>
+
+  <div class="ttd-lampiran">
+    <div class="ttd-lampiran-blok">
+      <div>Sukamaju, 24 November 2026</div>
+      <div>Pembimas Agama Katolik</div>
+      <div class="ttd-gambar">
+<div class="ttd-font">Fransiskus M. Toding</div>
+</div>
+      <div class="ttd-nama">Drs. Fransiskus Marsel Toding, M.M.</div>
+      <div class="ttd-nip">NIP. 197003152000031001</div>
+    </div>
+  </div>
+  <div class="pernyataan-ttd">
+    Dengan ditandatanganinya laporan ini, maka Pembimas menyetujui laporan
+    penyuluhan tersebut.
+  </div>
+
+  
+  <div class="footer">
+    <span>Sistem Laporan Bulanan Penyuluh &mdash; Kantor Kementerian Agama Kabupaten Sukamaju</span>
+    <span>Kode Verifikasi: LB-KAT-2026-11-001-L2 &nbsp;&middot;&nbsp; Halaman 1 dari 1</span>
+  </div>
+
+</div>
+
+</body>
+</html>
