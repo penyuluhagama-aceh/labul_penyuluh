@@ -322,7 +322,7 @@ di footer, sehingga satu lembar bisa diverifikasi tanpa membuka halaman pengesah
 | `Panduan_Penyuluh.pdf` | **Baru**: panduan 6 halaman bergambar untuk penyuluh (masuk, rencana, realisasi, PDF + tautan Drive, status, kendala, daftar periksa) |
 | `Panduan_Pembimas.pdf` | **Baru**: panduan 5 halaman bergambar untuk pembimas (penilaian, catatan wajib, status, lampiran contoh catatan dan alur) |
 | `panduan/penyuluh.html`, `panduan/pembimas.html` | Sumber HTML kedua panduan; PDF dibuat ulang lewat Chrome headless |
-| `panduan/gambar/*.png` | 13 tangkapan layar aplikasi untuk panduan; nama dan NIP penyuluh disamarkan |
+| `panduan/gambar/*.png` | 11 tangkapan layar aplikasi untuk panduan; nama dan NIP penyuluh disamarkan |
 
 ---
 
