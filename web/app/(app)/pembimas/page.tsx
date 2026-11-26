@@ -192,29 +192,41 @@ async function Konten({ searchParams }: Props) {
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
         <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Total penyuluh</CardDescription>
-            <CardTitle className="text-2xl">{penyuluhList.length}</CardTitle>
+          <CardHeader className="space-y-1 p-3 sm:p-4">
+            <CardDescription className="text-xs sm:text-sm">
+              Total penyuluh
+            </CardDescription>
+            <CardTitle className="text-xl sm:text-2xl">
+              {penyuluhList.length}
+            </CardTitle>
           </CardHeader>
         </Card>
         <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Belum kirim</CardDescription>
-            <CardTitle className="text-2xl">{belumKirim}</CardTitle>
+          <CardHeader className="space-y-1 p-3 sm:p-4">
+            <CardDescription className="text-xs sm:text-sm">
+              Belum kirim
+            </CardDescription>
+            <CardTitle className="text-xl sm:text-2xl">{belumKirim}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Diterima</CardDescription>
-            <CardTitle className="text-2xl">{diterima}</CardTitle>
+          <CardHeader className="space-y-1 p-3 sm:p-4">
+            <CardDescription className="text-xs sm:text-sm">
+              Diterima
+            </CardDescription>
+            <CardTitle className="text-xl sm:text-2xl">{diterima}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
-          <CardHeader className="pb-2">
-            <CardDescription>Perlu perbaikan</CardDescription>
-            <CardTitle className="text-2xl">{perluPerbaikan}</CardTitle>
+          <CardHeader className="space-y-1 p-3 sm:p-4">
+            <CardDescription className="text-xs sm:text-sm">
+              Perlu perbaikan
+            </CardDescription>
+            <CardTitle className="text-xl sm:text-2xl">
+              {perluPerbaikan}
+            </CardTitle>
           </CardHeader>
         </Card>
       </div>
@@ -229,7 +241,7 @@ async function Konten({ searchParams }: Props) {
           </CardHeader>
         </Card>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-3 lg:grid-cols-2">
           {penyuluhList.map((penyuluh) => {
             const laporan = petaLaporan.get(penyuluh.id);
             const catatanList = [...(laporan?.catatan_perbaikan ?? [])].sort(
@@ -238,21 +250,23 @@ async function Konten({ searchParams }: Props) {
             );
 
             return (
-              <Card key={penyuluh.id}>
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <CardTitle className="text-base">
+              <Card key={penyuluh.id} className="flex h-full flex-col">
+                <CardHeader className="p-4 pb-2 sm:p-6 sm:pb-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <CardTitle className="text-base leading-tight">
                         {penyuluh.nama}
                       </CardTitle>
-                      <CardDescription>
+                      <CardDescription className="mt-0.5 text-xs">
                         {penyuluh.nip ? `NIP ${penyuluh.nip}` : "NIP -"}
                       </CardDescription>
                     </div>
-                    <StatusBadge status={laporan?.status ?? "belum"} />
+                    <div className="shrink-0">
+                      <StatusBadge status={laporan?.status ?? "belum"} />
+                    </div>
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-3 text-sm">
+                <CardContent className="flex flex-1 flex-col gap-2 p-4 pt-0 text-sm sm:gap-3 sm:p-6 sm:pt-0">
                   {laporan ? (
                     <>
                       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -325,11 +339,9 @@ async function Konten({ searchParams }: Props) {
                         </div>
                       )}
 
+                      <div className="mt-auto space-y-2 border-t pt-3">
                       {!hanyaLihat && laporan.status === "dikirim" ? (
-                        <form
-                          action={nilaiLaporan}
-                          className="space-y-2 border-t pt-3"
-                        >
+                        <form action={nilaiLaporan} className="space-y-2">
                           <input
                             type="hidden"
                             name="laporan_id"
@@ -351,7 +363,7 @@ async function Konten({ searchParams }: Props) {
                               placeholder="Wajib diisi bila memilih Perlu Perbaikan."
                             />
                           </div>
-                          <div className="flex flex-wrap gap-2">
+                          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                             <Button
                               type="submit"
                               name="keputusan"
@@ -370,10 +382,11 @@ async function Konten({ searchParams }: Props) {
                           </div>
                         </form>
                       ) : (
-                        <p className="border-t pt-3 text-muted-foreground">
+                        <p className="text-muted-foreground">
                           {teksStatus(laporan)}
                         </p>
                       )}
+                      </div>
                     </>
                   ) : (
                     <p className="text-muted-foreground">
