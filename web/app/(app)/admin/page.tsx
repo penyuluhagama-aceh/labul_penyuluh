@@ -166,7 +166,7 @@ async function Konten({ searchParams }: Props) {
           </form>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[520px] text-sm">
               <thead className="border-b text-left text-muted-foreground">
                 <tr>
                   <th className="py-2 pr-3 font-medium">Periode</th>
@@ -289,7 +289,7 @@ async function Konten({ searchParams }: Props) {
           </details>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[640px] text-sm">
               <thead className="border-b text-left text-muted-foreground">
                 <tr>
                   <th className="py-2 pr-3 font-medium">Nama</th>
@@ -302,8 +302,10 @@ async function Konten({ searchParams }: Props) {
               <tbody>
                 {akunList.map((akun) => (
                   <tr key={akun.id} className="border-b last:border-0">
-                    <td className="py-2 pr-3">{akun.nama}</td>
-                    <td className="py-2 pr-3 font-mono text-xs">
+                    <td className="py-2 pr-3 whitespace-nowrap">
+                      {akun.nama}
+                    </td>
+                    <td className="py-2 pr-3 font-mono text-xs whitespace-nowrap">
                       {akun.nip ?? "-"}
                     </td>
                     <td className="py-2 pr-3">
@@ -342,7 +344,7 @@ async function Konten({ searchParams }: Props) {
                       </span>
                     </td>
                     <td className="py-2">
-                      <div className="flex flex-wrap items-center gap-1">
+                      <div className="flex items-center gap-1 whitespace-nowrap">
                         <form action={ubahAkunPenyuluh}>
                           <input type="hidden" name="id" value={akun.id} />
                           <input
