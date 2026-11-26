@@ -2,7 +2,8 @@
 
 **Tanggal:** 23 November 2026
 **Pembaruan:** 24 November 2026 — tanda tangan Pembimas di setiap lampiran + tombol unduh 1 lembar untuk penyuluh
-**Status:** Konsep selesai, siap dieksekusi
+**Pembaruan:** 26 November 2026 — aplikasi, basis data, akun, dan pengujian alur (lihat bagian 16)
+**Status:** Konsep selesai; inti aplikasi sudah berjalan dan teruji (rincian di bagian 16)
 **Penyusun:** Diskusi antara pemilik gagasan dan Buffy (Freebuff)
 
 > Dokumen ini merangkum seluruh hasil tanya jawab, keputusan yang sudah disepakati,
@@ -338,3 +339,127 @@ ke pembimas (tanpa lapisan admin/verifikator terpisah).
   dipisah dari bundel periode.
 - Penyuluh dapat **mengunduh 1 lembar** laporan miliknya dari akunnya setelah laporan
   diterima; halaman pengesahan periode tetap menjadi induk dokumen gabungan.
+
+---
+
+## 16. Hasil Implementasi — 26 November 2026
+
+Bagian ini mencatat apa yang sudah benar-benar dibuat, dipasang, dan diuji, sebagai
+pembeda dari rancangan di bagian 1–15.
+
+### 16.1 Status singkat
+
+| Bagian | Status |
+|---|---|
+| Aplikasi Next.js (`web/`) | Selesai, build & lint bersih |
+| Skema 8 tabel + RLS | **Terpasang di Supabase**, terverifikasi |
+| Akun pengguna | 3 staf + 21 penyuluh aktif |
+| Dasbor penyuluh | Selesai (rencana, realisasi, kirim laporan, kunci) |
+| Halaman penilaian pembimas | Selesai (Diterima / Perlu Perbaikan + catatan) |
+| Halaman admin | Selesai (periode, status akun, buat akun baru) |
+| Halaman akun (ganti kata sandi) | Selesai |
+| Ekspor PDF, tanda tangan, QR verifikasi | **Belum dikerjakan** |
+
+### 16.2 Basis data
+
+- Migrasi `supabase/migrations/20261126000000_skema_awal_laporan_bulanan.sql` berisi:
+  8 tabel (`pengguna`, `periode`, `rencana`, `realisasi`, `laporan_bulanan`,
+  `catatan_perbaikan`, `tanda_tangan`, `log_aktivitas`), 31 policy RLS, function bantu
+  (`peran_saya`, `satker_saya`, `adminkah`, `pembimaskah`, `penyuluhkah`, `satu_satker`,
+  `periode_boleh_diisi`), trigger nomor laporan, serta pengisian profil otomatis saat sign-up.
+- Migrasi sudah dijalankan dan diverifikasi: 8 tabel dapat dibaca dengan sesi admin,
+  permintaan tanpa sesi ditolak (`42501`), dan pemisahan satker terbukti pada pengujian.
+- Nomor laporan otomatis terbukti: `LB-KRIS/2026/11/001` dan `LB-KAT/2026/11/001`.
+- GRANT untuk `service_role` ditambahkan ke migrasi (dan sudah dijalankan di database)
+  agar kunci layanan bisa dipakai skrip administrasi.
+
+### 16.3 Akun dan kata sandi
+
+- Akun staf: `admin`, `pemkris`, `pemkat` dengan peran dan satker masing-masing.
+- 21 penyuluh dari `data penyuluh.xlsx`: 19 Kristen + 2 Katolik. Nama pengguna = **NIP**.
+- Kata sandi awal penyuluh: `12345678`; kata sandi staf diberikan terpisah (tidak ditulis
+  di dokumen ini).
+- Supabase Auth memerlukan email, sehingga nama pengguna dipetakan ke email internal
+  `<nama>@labul.penyuluh.id` (lihat `web/lib/akun.ts`). Pengguna hanya mengetik nama pengguna.
+- Halaman `/akun` memungkinkan semua peran mengganti kata sandi (verifikasi kata sandi lama,
+  minimal 8 karakter).
+
+### 16.4 Fitur yang sudah ada
+
+| Halaman | Isi |
+|---|---|
+| `/auth/login` | Login nama pengguna + kata sandi, pesan galat berbahasa Indonesia |
+| `/` | Halaman pengenalan |
+| `/dashboard` | Profil, pemilih periode, kartu laporan (status/nomor/tautan Drive), catatan pembimas, tabel & form rencana/realisasi, simpan draf / kirim |
+| `/pembimas` | Filter periode, statistik, kartu per penyuluh, tautan pratinjau Drive, Diterima / Perlu Perbaikan (catatan wajib), riwayat catatan; admin hanya-lihat |
+| `/admin` | Buat/buka/tutup periode, ubah satker & status akun, **buat akun penyuluh baru** (nama, NIP, satker, wilayah, unit kerja) |
+| `/akun` | Ubah kata sandi |
+
+Aturan yang berlaku:
+
+- Laporan terkunci setelah dikirim; tombol hapus dan form tambah rencana/realisasi
+  disembunyikan saat laporan dikirim/diterima.
+- Pembimas Kristen hanya melihat dan menilai penyuluh Kristen; Katolik sebaliknya.
+  Admin melihat kedua satker.
+- Akun baru buatan admin langsung aktif dan bisa dipakai login dengan kata sandi awal.
+
+### 16.5 Hasil pengujian
+
+Diuji di browser (Chrome headless, sesi login nyata) dan lewat API dengan token tiap peran.
+
+| Skenario | Hasil |
+|---|---|
+| Login 4 peran (admin, pemkris, pemkat, penyuluh) | Berhasil |
+| Penyuluh Kristen: rencana → realisasi → kirim → nomor `LB-KRIS/2026/11/001` | Berhasil |
+| Pemkris menilai Diterima; penyuluh melihat status akhir | Berhasil |
+| Penyuluh Katolik (ELIYANI): rencana → realisasi → kirim → nomor `LB-KAT/2026/11/001` | Berhasil |
+| Pemkat melihat hanya satker Katolik, menilai Diterima | Berhasil |
+| Pemkris mencoba melihat laporan Katolik | Ditolak (0 baris) |
+| Penyuluh mengubah laporan setelah dikirim | Ditolak |
+| Admin membuat akun penyuluh, login dengan akun baru | Berhasil |
+| Admin menonaktifkan/mengaktifkan akun | Berhasil |
+| Ganti kata sandi: sandi lama salah, konfirmasi beda, sukses, login sandi baru | Sesuai harapan |
+| Tampilan ponsel 390px (semua halaman) | Tidak ada geser horizontal |
+
+Data uji (rencana, realisasi, laporan, catatan) sudah dibersihkan. Yang tersisa hanya
+periode November 2026 untuk kedua satker berstatus buka.
+
+### 16.6 Perbaikan tampilan hasil pemeriksaan browser
+
+- Navigasi mengikuti peran: penyuluh melihat “Dasbor”, pembimas “Penilaian”, admin
+  “Penilaian + Admin”; semua peran mendapat tautan “Akun”.
+- Catatan penyuluh di kartu penilaian diberi label.
+- Petunjuk “Geser tabel ke samping…” muncul di bawah tabel pada layar <640px.
+- Nama aplikasi tidak terlipat di ponsel; tombol Logout menjadi ikon di layar kecil.
+- Pesan simpan akun admin tidak lagi menyebut aktif/nonaktif bila hanya satker yang diubah.
+
+### 16.7 Konfigurasi dan operasional
+
+- `web/.env.local` berisi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+  dan `SUPABASE_SECRET_KEY` (khusus server, untuk membuat akun dari halaman admin).
+- **Vercel** perlu variabel `SUPABASE_SECRET_KEY` (Production/Preview) dan Root Directory
+  diarahkan ke `web`.
+- Tanpa `SUPABASE_SECRET_KEY`, halaman admin menampilkan pesan bahwa pembuatan akun belum aktif.
+- File `data penyuluh.xlsx` dan `supabase.txt` tidak di-commit (sudah masuk `.gitignore`).
+
+### 16.8 Commit terkait
+
+| Commit | Isi |
+|---|---|
+| `f39e681` | Aplikasi Next.js + skema awal |
+| `b2ac2b0` | Dasbor penyuluh + halaman penilaian |
+| `ea7c763` | Login nama pengguna + akun awal staf & penyuluh |
+| `bab00a6` | Halaman admin (periode, status akun) |
+| `b9ad12f` | Perbaikan tampilan hasil pemeriksaan browser |
+| `602c37d` | Buat akun penyuluh dari halaman admin |
+| `0faed4b` | Petunjuk geser tabel untuk ponsel |
+| `7f7a166` | Halaman ubah kata sandi |
+
+### 16.9 Yang belum dikerjakan
+
+- Generator PDF (gabungan periode & 1 lembar per penyuluh) sesuai contoh di bagian 10.
+- Tanda tangan PNG pembimas, QR verifikasi, dan halaman publik `/verifikasi/{kode}`.
+- Tombol “Uji Tautan” Drive dan “Salin minggu lalu” pada form rencana/realisasi.
+- Tombol unduh rekap di halaman pembimas (syarat: semua laporan diterima).
+- Peringatan otomatis di dasbor bila pengguna masih memakai kata sandi awal.
+- Panduan 1 halaman untuk penyuluh (cara membuat PDF dan membagikan tautan Drive).
