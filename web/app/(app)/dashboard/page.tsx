@@ -78,12 +78,16 @@ async function Konten({ searchParams }: Props) {
           <CardTitle>Akun admin</CardTitle>
           <CardDescription>
             Dashboard penyuluh hanya untuk akun penyuluh. Gunakan halaman
-            penilaian untuk melihat laporan seluruh satker.
+            penilaian untuk melihat laporan, dan halaman admin untuk mengelola
+            periode serta akun penyuluh.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex flex-wrap gap-2">
           <Button asChild>
             <a href="/pembimas">Buka halaman penilaian</a>
+          </Button>
+          <Button asChild variant="outline">
+            <a href="/admin">Buka administrasi</a>
           </Button>
         </CardContent>
       </Card>

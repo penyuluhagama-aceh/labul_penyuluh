@@ -5,6 +5,19 @@ import { LogoutButton } from "@/components/logout-button";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { ambilProfil } from "@/lib/auth";
 
+async function TautanAdmin() {
+  const { profil } = await ambilProfil();
+  if (profil?.peran !== "admin") return null;
+  return (
+    <Link
+      href="/admin"
+      className="rounded-md px-2 py-2 hover:bg-accent sm:px-3"
+    >
+      Admin
+    </Link>
+  );
+}
+
 async function NamaPengguna() {
   const { profil } = await ambilProfil();
   return (
@@ -40,6 +53,9 @@ export default function AppLayout({
             >
               Penilaian
             </Link>
+            <Suspense fallback={null}>
+              <TautanAdmin />
+            </Suspense>
           </nav>
 
           <div className="flex items-center gap-1">

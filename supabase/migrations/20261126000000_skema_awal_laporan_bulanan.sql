@@ -725,6 +725,18 @@ grant select, insert, update, delete on public.tanda_tangan      to authenticate
 grant select, insert, update, delete on public.log_aktivitas     to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
+-- service_role dipakai skrip server/administrasi; service key tidak melewati GRANT.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.pengguna          to service_role;
+grant select, insert, update, delete on public.periode           to service_role;
+grant select, insert, update, delete on public.rencana           to service_role;
+grant select, insert, update, delete on public.realisasi         to service_role;
+grant select, insert, update, delete on public.laporan_bulanan   to service_role;
+grant select, insert, update, delete on public.catatan_perbaikan to service_role;
+grant select, insert, update, delete on public.tanda_tangan      to service_role;
+grant select, insert, update, delete on public.log_aktivitas      to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
 -- ---------------------------------------------------------------------------
 -- 6.1 pengguna
 -- ---------------------------------------------------------------------------
