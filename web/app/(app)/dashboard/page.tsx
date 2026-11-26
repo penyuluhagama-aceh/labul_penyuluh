@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { ConfirmButton } from "@/components/confirm-button";
 import { MenungguAktivasi } from "@/components/menunggu-aktivasi";
+import { PetunjukGeser } from "@/components/petunjuk-geser";
 import { SkemaBelumSiap } from "@/components/skema-belum-siap";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -428,6 +429,7 @@ async function Konten({ searchParams }: Props) {
               </tbody>
             </table>
           </div>
+          <PetunjukGeser />
 
           {!terkunci && (
           <details className="rounded-lg border p-4">
@@ -568,6 +570,7 @@ async function Konten({ searchParams }: Props) {
               </tbody>
             </table>
           </div>
+          <PetunjukGeser />
 
           {!terkunci && (
           <details className="rounded-lg border p-4">

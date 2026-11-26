@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
+import { PetunjukGeser } from "@/components/petunjuk-geser";
 import { SkemaBelumSiap } from "@/components/skema-belum-siap";
 import { Button } from "@/components/ui/button";
 import {
@@ -219,6 +220,7 @@ async function Konten({ searchParams }: Props) {
               </tbody>
             </table>
           </div>
+          <PetunjukGeser />
         </CardContent>
       </Card>
 
@@ -360,6 +362,7 @@ async function Konten({ searchParams }: Props) {
               </tbody>
             </table>
           </div>
+          <PetunjukGeser />
         </CardContent>
       </Card>
     </div>
