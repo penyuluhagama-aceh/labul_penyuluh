@@ -16,7 +16,12 @@ import { ambilProfil } from "@/lib/auth";
 import { formatTanggal, labelPeriode, labelSatker } from "@/lib/format";
 import type { Periode, Satker } from "@/lib/types";
 
-import { buatPeriode, ubahAkunPenyuluh, ubahStatusPeriode } from "./actions";
+import {
+  buatPeriode,
+  tambahPenyuluh,
+  ubahAkunPenyuluh,
+  ubahStatusPeriode,
+} from "./actions";
 
 type Props = {
   searchParams: Promise<{ ok?: string; error?: string }>;
@@ -225,7 +230,60 @@ async function Konten({ searchParams }: Props) {
             pengguna login adalah NIP, kata sandi awal 12345678.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <details className="rounded-lg border p-4">
+            <summary className="cursor-pointer text-sm font-medium">
+              Tambah akun penyuluh
+            </summary>
+            <form
+              action={tambahPenyuluh}
+              className="mt-4 grid gap-3 md:grid-cols-2"
+            >
+              <div className="grid gap-1.5">
+                <Label htmlFor="nama_baru">Nama lengkap</Label>
+                <Input id="nama_baru" name="nama" required />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="nip_baru">NIP (nama pengguna)</Label>
+                <Input
+                  id="nip_baru"
+                  name="nip"
+                  inputMode="numeric"
+                  pattern="\d{8,20}"
+                  title="NIP berupa angka 8–20 digit"
+                  required
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="satker_baru">Satker</Label>
+                <select
+                  id="satker_baru"
+                  name="satker"
+                  className={kelasSelect}
+                  defaultValue="kristen"
+                >
+                  <option value="kristen">Kristen</option>
+                  <option value="katolik">Katolik</option>
+                </select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="wilayah_baru">Wilayah binaan</Label>
+                <Input id="wilayah_baru" name="wilayah_binaan" />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="unit_baru">Unit kerja</Label>
+                <Input id="unit_baru" name="unit_kerja" />
+              </div>
+              <div className="flex items-end">
+                <Button type="submit">Buat akun</Button>
+              </div>
+            </form>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Akun langsung aktif dengan kata sandi awal 12345678. Nama pengguna
+              login adalah NIP yang diisi.
+            </p>
+          </details>
+
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="border-b text-left text-muted-foreground">

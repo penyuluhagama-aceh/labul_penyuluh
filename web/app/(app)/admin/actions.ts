@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { DOMAIN_AKUN } from "@/lib/akun";
+import { createAdminClient, kunciLayananTersedia } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 function teks(nilai: FormDataEntryValue | null) {
@@ -70,6 +72,89 @@ export async function buatPeriode(formData: FormData) {
   revalidatePath("/admin");
   revalidatePath("/pembimas");
   kembali("ok", "Periode baru ditambahkan dan berstatus buka.");
+}
+
+export async function tambahPenyuluh(formData: FormData) {
+  const { supabase } = await sesiAdmin();
+
+  const nama = teks(formData.get("nama"));
+  const nip = teks(formData.get("nip")).replace(/\s+/g, "");
+  const satker = teks(formData.get("satker"));
+  const wilayah = teks(formData.get("wilayah_binaan"));
+  const unitKerja = teks(formData.get("unit_kerja"));
+
+  if (!nama) {
+    kembali("error", "Nama penyuluh wajib diisi.");
+  }
+  if (!/^\d{8,20}$/.test(nip)) {
+    kembali("error", "NIP harus berupa angka 8–20 digit.");
+  }
+  if (satker !== "kristen" && satker !== "katolik") {
+    kembali("error", "Satker tidak sah.");
+  }
+
+  const { data: sudahAda, error: errorCek } = await supabase
+    .from("pengguna")
+    .select("id")
+    .eq("nip", nip)
+    .maybeSingle();
+
+  if (errorCek) {
+    kembali("error", errorCek.message);
+  }
+  if (sudahAda) {
+    kembali("error", `NIP ${nip} sudah terdaftar.`);
+  }
+
+  if (!kunciLayananTersedia()) {
+    kembali(
+      "error",
+      "Pembuatan akun belum aktif: SUPABASE_SECRET_KEY belum diatur di server.",
+    );
+  }
+
+  const admin = createAdminClient();
+  const email = `${nip}@${DOMAIN_AKUN}`;
+
+  const { data: dibuat, error: errorBuat } = await admin.auth.admin.createUser({
+    email,
+    password: "12345678",
+    email_confirm: true,
+    user_metadata: { nama, nip },
+  });
+
+  if (errorBuat || !dibuat?.user) {
+    const pesan = errorBuat?.message ?? "Akun login gagal dibuat.";
+    kembali(
+      "error",
+      /already|registered|exists/i.test(pesan)
+        ? `NIP ${nip} sudah dipakai akun lain.`
+        : pesan,
+    );
+  }
+
+  const { error: errorProfil } = await admin
+    .from("pengguna")
+    .update({
+      nama,
+      satker,
+      aktif: true,
+      wilayah_binaan: wilayah || null,
+      unit_kerja: unitKerja || null,
+    })
+    .eq("id", dibuat.user.id);
+
+  if (errorProfil) {
+    // Jangan tinggalkan akun login tanpa profil.
+    await admin.auth.admin.deleteUser(dibuat.user.id);
+    kembali("error", errorProfil.message);
+  }
+
+  revalidatePath("/admin");
+  kembali(
+    "ok",
+    `Akun ${nama} dibuat. Nama pengguna ${nip}, kata sandi awal 12345678.`,
+  );
 }
 
 export async function ubahStatusPeriode(formData: FormData) {
