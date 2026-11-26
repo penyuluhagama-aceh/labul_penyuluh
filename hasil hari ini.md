@@ -319,9 +319,10 @@ di footer, sehingga satu lembar bisa diverifikasi tanpa membuka halaman pengesah
 | `hal 1.jpg` | Halaman login SIP2Kat |
 | `Kementerian_Agama_new_logo.png` | Logo untuk kop laporan |
 | `Panduan_Setup_Git_Vercel_Supabase.md` | Panduan langkah demi langkah menyiapkan GitHub, Vercel, Supabase, dan SOP tautan Drive |
-| `Panduan_Penyuluh.pdf` | **Baru**: panduan 3 halaman untuk penyuluh (masuk, rencana, realisasi, PDF + tautan Drive, status, kendala, daftar periksa) |
-| `Panduan_Pembimas.pdf` | **Baru**: panduan 3 halaman untuk pembimas (penilaian, catatan wajib, status, lampiran contoh catatan dan alur) |
+| `Panduan_Penyuluh.pdf` | **Baru**: panduan 6 halaman bergambar untuk penyuluh (masuk, rencana, realisasi, PDF + tautan Drive, status, kendala, daftar periksa) |
+| `Panduan_Pembimas.pdf` | **Baru**: panduan 5 halaman bergambar untuk pembimas (penilaian, catatan wajib, status, lampiran contoh catatan dan alur) |
 | `panduan/penyuluh.html`, `panduan/pembimas.html` | Sumber HTML kedua panduan; PDF dibuat ulang lewat Chrome headless |
+| `panduan/gambar/*.png` | 13 tangkapan layar aplikasi untuk panduan; nama dan NIP penyuluh disamarkan |
 
 ---
 
@@ -480,7 +481,6 @@ periode November 2026 untuk kedua satker berstatus buka.
 - Halaman lupa kata sandi mandiri untuk akun beremail internal. Sementara ini alurnya lewat
   admin (tombol Reset sandi); usulan berikutnya: formulir permintaan + daftar permintaan di
   halaman admin, memakai `log_aktivitas` tanpa tabel baru.
-- Panduan versi bergambar (tangkapan layar tiap langkah); versi sekarang berupa teks + tabel.
 
 ---
 
@@ -491,8 +491,8 @@ kapan saja tanpa aplikasi tambahan.
 
 | Berkas | Untuk | Isi pokok |
 |---|---|---|
-| `Panduan_Penyuluh.pdf` (3 hlm) | Penyuluh | Masuk dengan NIP, ganti sandi, dasbor, rencana, realisasi, menyiapkan PDF, membagikan tautan Drive, mengirim, arti status, perbaikan, tanya jawab, daftar periksa |
-| `Panduan_Pembimas.pdf` (3 hlm) | Pembimas Kristen/Katolik | Masuk, halaman penilaian, membuka PDF, Diterima / Perlu Perbaikan + catatan wajib, riwayat revisi, status, akun admin hanya-lihat, ponsel, tanya jawab, lampiran contoh catatan dan alur |
+| `Panduan_Penyuluh.pdf` (6 hlm) | Penyuluh | Masuk dengan NIP, ganti sandi, dasbor, rencana, realisasi, menyiapkan PDF, membagikan tautan Drive, mengirim, arti status, perbaikan, tanya jawab, daftar periksa |
+| `Panduan_Pembimas.pdf` (5 hlm) | Pembimas Kristen/Katolik | Masuk, halaman penilaian, membuka PDF, Diterima / Perlu Perbaikan + catatan wajib, riwayat revisi, status, akun admin hanya-lihat, ponsel, tanya jawab, lampiran contoh catatan dan alur |
 
 Cara membuat ulang setelah HTML diubah (dari folder proyek):
 
@@ -508,9 +508,14 @@ Catatan:
 
 - Kedua panduan memakai kop Kementerian Agama (`Kementerian_Agama_new_logo.png`), ukuran A4,
   margin 15–16 mm, dan tanpa header/footer bawaan Chrome.
+- Tangkapan layar diambil dari aplikasi yang berjalan (Chrome headless) sesi penyuluh dan
+  pembimas Kristen, memakai data uji yang kemudian dihapus. Nama dan NIP penyuluh pada gambar
+  diganti "Contoh Nama Penyuluh" dan NIP bertanda `x` agar tidak memuat data pribadi.
+- Gambar disimpan di `panduan/gambar/` dan dirujuk relatif dari HTML; bila gambar diganti,
+  cetak ulang kedua PDF dengan perintah di atas.
 - Kolom “Alamat aplikasi” sengaja dikosongkan agar diisi tangan atau ditambahkan setelah
   alamat Vercel final; ubah di `panduan/*.html` lalu cetak ulang.
-- Hasil cetak diperiksa per halaman (3 + 3 halaman, tanpa halaman kosong). Tabel status
-  panduan penyuluh berlanjut ke halaman berikutnya dengan baris judul yang terulang; tabel
-  tanya jawab tetap utuh dalam satu halaman.
+- Hasil cetak diperiksa per halaman (6 + 5 halaman, tanpa halaman kosong maupun gambar
+  terpotong). Tabel status panduan penyuluh muat utuh dalam satu halaman; daftar periksa
+  penyuluh dan lampiran alur pembimas berada di halaman terakhir sebagai lembar ringkas.
 - Bila panduan dibagikan lewat WhatsApp, kirim berkas PDF-nya langsung (bukan tautan HTML).

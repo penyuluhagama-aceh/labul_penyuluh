@@ -30,6 +30,12 @@
   .kaki { margin-top: 18px; border-top: 1px solid #d1d5db; padding-top: 6px; font-size: 8.5pt; color: #6b7280; display: flex; justify-content: space-between; }
   .checklist { list-style: none; margin-left: 0; }
   .checklist li::before { content: "☐"; margin-right: 6px; color: #065f46; }
+  figure { margin: 8px 0 10px; break-inside: avoid; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid #d1d5db; border-radius: 6px; }
+  figcaption { font-size: 8.5pt; color: #4b5563; margin-top: 3px; }
+  figure.ponsel { width: 45%; margin-left: auto; margin-right: auto; }
+  figure.sempit { width: 70%; margin-left: auto; margin-right: auto; }
+
   .tabel-utuh { break-inside: avoid; }
   .dua-kolom { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 </style>
@@ -65,11 +71,15 @@
     <li>Klik <strong>Masuk</strong>. Anda akan diarahkan ke Dasbor Penyuluh.</li>
   </ol>
 </div>
+
+<figure class="sempit"><img src="gambar/login.png" alt="Gambar 1. Halaman masuk: isi NIP pada Nama pengguna, bukan alamat email." /><figcaption>Gambar 1. Halaman masuk: isi NIP pada Nama pengguna, bukan alamat email.</figcaption></figure>
 <div class="peringatan">
   <strong>Segera ganti kata sandi awal.</strong> Buka menu <strong>Akun</strong> (pojok kanan atas),
   isi kata sandi saat ini, kata sandi baru (minimal 8 karakter), lalu klik <strong>Simpan kata sandi</strong>.
 </div>
 
+
+<figure class="sempit"><img src="gambar/akun.png" alt="Gambar 2. Menu Akun untuk mengganti kata sandi awal." /><figcaption>Gambar 2. Menu Akun untuk mengganti kata sandi awal.</figcaption></figure>
 <h2>2. Mengenal dasbor</h2>
 <ul>
   <li><strong>Pemilih Periode</strong> di kanan atas: pilih bulan laporan, lalu klik <strong>Tampilkan</strong>.</li>
@@ -82,6 +92,8 @@
   “Geser tabel ke samping…” di bawah tabel.
 </div>
 
+
+<figure><img src="gambar/dasbor-profil.png" alt="Gambar 3. Kartu profil di dasbor (nama dan NIP disamarkan pada contoh)." /><figcaption>Gambar 3. Kartu profil di dasbor (nama dan NIP disamarkan pada contoh).</figcaption></figure>
 <h2>3. Menambah rencana kegiatan</h2>
 <div class="langkah">
   <div class="judul">Rencana = kegiatan yang akan datang</div>
@@ -93,6 +105,8 @@
   </ol>
 </div>
 
+
+<figure><img src="gambar/form-rencana.png" alt="Gambar 4. Form Tambah rencana; klik judul form untuk membuka." /><figcaption>Gambar 4. Form Tambah rencana; klik judul form untuk membuka.</figcaption></figure>
 <h2>4. Menambah realisasi kegiatan</h2>
 <div class="langkah">
   <div class="judul">Realisasi = kegiatan yang sudah terlaksana</div>
@@ -108,6 +122,8 @@
   dengan tombol <strong>Hapus</strong> selama laporan belum dikirim.
 </div>
 
+
+<figure><img src="gambar/form-realisasi.png" alt="Gambar 5. Form Tambah realisasi; isi tanggal dan jam kegiatan." /><figcaption>Gambar 5. Form Tambah realisasi; isi tanggal dan jam kegiatan.</figcaption></figure>
 <h2>5. Menyiapkan laporan bulanan (PDF)</h2>
 <div class="langkah">
   <div class="judul">Satu bulan = satu file PDF</div>
@@ -147,6 +163,10 @@
   </ol>
 </div>
 
+
+<figure><img src="gambar/laporan-kosong.png" alt="Gambar 6. Kartu laporan sebelum dikirim: tempel tautan Drive di sini." /><figcaption>Gambar 6. Kartu laporan sebelum dikirim: tempel tautan Drive di sini.</figcaption></figure>
+
+<figure><img src="gambar/laporan-terkirim.png" alt="Gambar 7. Setelah dikirim: nomor laporan muncul dan laporan terkunci." /><figcaption>Gambar 7. Setelah dikirim: nomor laporan muncul dan laporan terkunci.</figcaption></figure>
 <h2>8. Arti status laporan</h2>
 <table>
   <thead><tr><th>Status</th><th>Artinya</th><th>Bisa diubah?</th></tr></thead>
@@ -159,6 +179,8 @@
   </tbody>
 </table>
 
+
+<figure class="ponsel"><img src="gambar/ponsel-laporan.png" alt="Gambar 8. Kartu laporan di ponsel setelah dikirim (terkunci)." /><figcaption>Gambar 8. Kartu laporan di ponsel setelah dikirim (terkunci).</figcaption></figure>
 <h2>9. Bila laporan dikembalikan (Perlu Perbaikan)</h2>
 <ol>
   <li>Baca <strong>Catatan pembimas</strong> di kartu laporan.</li>
