@@ -392,7 +392,7 @@ pembeda dari rancangan di bagian 1–15.
 | `/` | Halaman pengenalan |
 | `/dashboard` | Profil, pemilih periode, kartu laporan (status/nomor/tautan Drive), catatan pembimas, tabel & form rencana/realisasi, simpan draf / kirim |
 | `/pembimas` | Filter periode, statistik, kartu per penyuluh, tautan pratinjau Drive, Diterima / Perlu Perbaikan (catatan wajib), riwayat catatan; admin hanya-lihat |
-| `/admin` | Buat/buka/tutup periode, ubah satker & status akun, **buat akun penyuluh baru** (nama, NIP, satker, wilayah, unit kerja) |
+| `/admin` | Buat/buka/tutup periode, ubah satker & status akun, **buat akun penyuluh baru** (nama, NIP, satker, wilayah, unit kerja), **reset kata sandi** penyuluh ke 12345678 |
 | `/akun` | Ubah kata sandi |
 
 Aturan yang berlaku:

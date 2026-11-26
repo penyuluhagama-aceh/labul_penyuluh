@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
+import { ConfirmButton } from "@/components/confirm-button";
 import { PetunjukGeser } from "@/components/petunjuk-geser";
 import { SkemaBelumSiap } from "@/components/skema-belum-siap";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import type { Periode, Satker } from "@/lib/types";
 
 import {
   buatPeriode,
+  resetKataSandiPenyuluh,
   tambahPenyuluh,
   ubahAkunPenyuluh,
   ubahStatusPeriode,
@@ -340,22 +342,35 @@ async function Konten({ searchParams }: Props) {
                       </span>
                     </td>
                     <td className="py-2">
-                      <form action={ubahAkunPenyuluh}>
-                        <input type="hidden" name="id" value={akun.id} />
-                        <input
-                          type="hidden"
-                          name="satker"
-                          value={akun.satker ?? "kristen"}
-                        />
-                        <input
-                          type="hidden"
-                          name="aktif"
-                          value={String(!akun.aktif)}
-                        />
-                        <Button type="submit" variant="outline" size="sm">
-                          {akun.aktif ? "Nonaktifkan" : "Aktifkan"}
-                        </Button>
-                      </form>
+                      <div className="flex flex-wrap items-center gap-1">
+                        <form action={ubahAkunPenyuluh}>
+                          <input type="hidden" name="id" value={akun.id} />
+                          <input
+                            type="hidden"
+                            name="satker"
+                            value={akun.satker ?? "kristen"}
+                          />
+                          <input
+                            type="hidden"
+                            name="aktif"
+                            value={String(!akun.aktif)}
+                          />
+                          <Button type="submit" variant="outline" size="sm">
+                            {akun.aktif ? "Nonaktifkan" : "Aktifkan"}
+                          </Button>
+                        </form>
+                        <form action={resetKataSandiPenyuluh}>
+                          <input type="hidden" name="id" value={akun.id} />
+                          <ConfirmButton
+                            type="submit"
+                            variant="ghost"
+                            size="sm"
+                            pesan={`Reset kata sandi ${akun.nama} menjadi 12345678?`}
+                          >
+                            Reset sandi
+                          </ConfirmButton>
+                        </form>
+                      </div>
                     </td>
                   </tr>
                 ))}

@@ -185,6 +185,47 @@ export async function ubahStatusPeriode(formData: FormData) {
   kembali("ok", status === "tutup" ? "Periode ditutup." : "Periode dibuka.");
 }
 
+export async function resetKataSandiPenyuluh(formData: FormData) {
+  const { supabase } = await sesiAdmin();
+
+  const id = teks(formData.get("id"));
+  if (!id) {
+    kembali("error", "Akun tidak ditemukan.");
+  }
+
+  const { data: akun, error: errorAkun } = await supabase
+    .from("pengguna")
+    .select("id, nama, peran")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (errorAkun) {
+    kembali("error", errorAkun.message);
+  }
+  if (!akun || akun.peran !== "penyuluh") {
+    kembali("error", "Hanya kata sandi akun penyuluh yang dapat direset di sini.");
+  }
+
+  if (!kunciLayananTersedia()) {
+    kembali(
+      "error",
+      "Reset kata sandi belum aktif: SUPABASE_SECRET_KEY belum diatur di server.",
+    );
+  }
+
+  const admin = createAdminClient();
+  const { error: errorReset } = await admin.auth.admin.updateUserById(id, {
+    password: "12345678",
+  });
+
+  if (errorReset) {
+    kembali("error", errorReset.message);
+  }
+
+  revalidatePath("/admin");
+  kembali("ok", `Kata sandi ${akun.nama} direset ke 12345678.`);
+}
+
 export async function ubahAkunPenyuluh(formData: FormData) {
   const { supabase, userId } = await sesiAdmin();
 
