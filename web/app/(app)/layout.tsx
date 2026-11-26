@@ -8,7 +8,7 @@ import { ambilProfil } from "@/lib/auth";
 async function Navigasi() {
   const { profil } = await ambilProfil();
   const peran = profil?.peran;
-  const kelas = "rounded-md px-2 py-2 hover:bg-accent sm:px-3";
+  const kelas = "rounded-md px-1.5 py-2 hover:bg-accent sm:px-3";
 
   return (
     <>
@@ -25,6 +25,11 @@ async function Navigasi() {
       {peran === "admin" && (
         <Link href="/admin" className={kelas}>
           Admin
+        </Link>
+      )}
+      {peran && (
+        <Link href="/akun" className={kelas}>
+          Akun
         </Link>
       )}
     </>
@@ -56,7 +61,7 @@ export default function AppLayout({
             Laporan Bulanan
           </Link>
 
-          <nav className="flex items-center gap-1 text-xs sm:text-sm">
+          <nav className="flex items-center gap-0 text-xs sm:gap-1 sm:text-sm">
             <Suspense fallback={null}>
               <Navigasi />
             </Suspense>
