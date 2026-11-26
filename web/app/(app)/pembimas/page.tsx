@@ -293,9 +293,14 @@ async function Konten({ searchParams }: Props) {
                       )}
 
                       {laporan.catatan && (
-                        <p className="rounded-md bg-muted px-3 py-2">
-                          {laporan.catatan}
-                        </p>
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-muted-foreground">
+                            Catatan penyuluh
+                          </p>
+                          <p className="rounded-md bg-muted px-3 py-2">
+                            {laporan.catatan}
+                          </p>
+                        </div>
                       )}
 
                       {catatanList.length > 0 && (

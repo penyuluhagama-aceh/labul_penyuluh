@@ -5,16 +5,29 @@ import { LogoutButton } from "@/components/logout-button";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { ambilProfil } from "@/lib/auth";
 
-async function TautanAdmin() {
+async function Navigasi() {
   const { profil } = await ambilProfil();
-  if (profil?.peran !== "admin") return null;
+  const peran = profil?.peran;
+  const kelas = "rounded-md px-2 py-2 hover:bg-accent sm:px-3";
+
   return (
-    <Link
-      href="/admin"
-      className="rounded-md px-2 py-2 hover:bg-accent sm:px-3"
-    >
-      Admin
-    </Link>
+    <>
+      {peran === "penyuluh" && (
+        <Link href="/dashboard" className={kelas}>
+          Dasbor
+        </Link>
+      )}
+      {(peran === "pembimas" || peran === "admin") && (
+        <Link href="/pembimas" className={kelas}>
+          Penilaian
+        </Link>
+      )}
+      {peran === "admin" && (
+        <Link href="/admin" className={kelas}>
+          Admin
+        </Link>
+      )}
+    </>
   );
 }
 
@@ -36,25 +49,16 @@ export default function AppLayout({
     <div className="flex min-h-screen flex-col">
       <header className="border-b">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4">
-          <Link href="/" className="text-sm font-semibold sm:text-base">
+          <Link
+            href="/"
+            className="whitespace-nowrap text-sm font-semibold sm:text-base"
+          >
             Laporan Bulanan
           </Link>
 
           <nav className="flex items-center gap-1 text-xs sm:text-sm">
-            <Link
-              href="/dashboard"
-              className="rounded-md px-2 py-2 hover:bg-accent sm:px-3"
-            >
-              Dasbor Penyuluh
-            </Link>
-            <Link
-              href="/pembimas"
-              className="rounded-md px-2 py-2 hover:bg-accent sm:px-3"
-            >
-              Penilaian
-            </Link>
             <Suspense fallback={null}>
-              <TautanAdmin />
+              <Navigasi />
             </Suspense>
           </nav>
 

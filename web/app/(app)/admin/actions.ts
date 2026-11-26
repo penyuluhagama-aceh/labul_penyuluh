@@ -141,8 +141,5 @@ export async function ubahAkunPenyuluh(formData: FormData) {
 
   revalidatePath("/admin");
   revalidatePath("/pembimas");
-  kembali(
-    "ok",
-    aktif ? "Akun penyuluh diaktifkan." : "Akun penyuluh dinonaktifkan.",
-  );
+  kembali("ok", "Perubahan akun penyuluh disimpan.");
 }

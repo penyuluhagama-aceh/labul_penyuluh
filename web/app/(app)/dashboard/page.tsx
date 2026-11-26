@@ -401,22 +401,26 @@ async function Konten({ searchParams }: Props) {
                       <td className="py-2 pr-3">{item.tempat ?? "-"}</td>
                       <td className="py-2 pr-3">{item.jumlah_umat}</td>
                       <td className="py-2">
-                        <form action={hapusRencana}>
-                          <input
-                            type="hidden"
-                            name="periode_id"
-                            value={periode.id}
-                          />
-                          <input type="hidden" name="id" value={item.id} />
-                          <ConfirmButton
-                            type="submit"
-                            variant="ghost"
-                            size="sm"
-                            pesan="Hapus rencana ini?"
-                          >
-                            Hapus
-                          </ConfirmButton>
-                        </form>
+                        {terkunci ? (
+                          <span className="text-muted-foreground">-</span>
+                        ) : (
+                          <form action={hapusRencana}>
+                            <input
+                              type="hidden"
+                              name="periode_id"
+                              value={periode.id}
+                            />
+                            <input type="hidden" name="id" value={item.id} />
+                            <ConfirmButton
+                              type="submit"
+                              variant="ghost"
+                              size="sm"
+                              pesan="Hapus rencana ini?"
+                            >
+                              Hapus
+                            </ConfirmButton>
+                          </form>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -425,6 +429,7 @@ async function Konten({ searchParams }: Props) {
             </table>
           </div>
 
+          {!terkunci && (
           <details className="rounded-lg border p-4">
             <summary className="cursor-pointer text-sm font-medium">
               Tambah rencana
@@ -487,6 +492,7 @@ async function Konten({ searchParams }: Props) {
               </div>
             </form>
           </details>
+          )}
         </CardContent>
       </Card>
 
@@ -535,22 +541,26 @@ async function Konten({ searchParams }: Props) {
                       <td className="py-2 pr-3">{item.tempat ?? "-"}</td>
                       <td className="py-2 pr-3">{item.jumlah_umat}</td>
                       <td className="py-2">
-                        <form action={hapusRealisasi}>
-                          <input
-                            type="hidden"
-                            name="periode_id"
-                            value={periode.id}
-                          />
-                          <input type="hidden" name="id" value={item.id} />
-                          <ConfirmButton
-                            type="submit"
-                            variant="ghost"
-                            size="sm"
-                            pesan="Hapus realisasi ini?"
-                          >
-                            Hapus
-                          </ConfirmButton>
-                        </form>
+                        {terkunci ? (
+                          <span className="text-muted-foreground">-</span>
+                        ) : (
+                          <form action={hapusRealisasi}>
+                            <input
+                              type="hidden"
+                              name="periode_id"
+                              value={periode.id}
+                            />
+                            <input type="hidden" name="id" value={item.id} />
+                            <ConfirmButton
+                              type="submit"
+                              variant="ghost"
+                              size="sm"
+                              pesan="Hapus realisasi ini?"
+                            >
+                              Hapus
+                            </ConfirmButton>
+                          </form>
+                        )}
                       </td>
                     </tr>
                   ))
@@ -559,6 +569,7 @@ async function Konten({ searchParams }: Props) {
             </table>
           </div>
 
+          {!terkunci && (
           <details className="rounded-lg border p-4">
             <summary className="cursor-pointer text-sm font-medium">
               Tambah realisasi
@@ -635,6 +646,7 @@ async function Konten({ searchParams }: Props) {
               </div>
             </form>
           </details>
+          )}
         </CardContent>
       </Card>
     </div>
