@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
@@ -21,7 +22,22 @@ export default function Home() {
   return (
     <main className="mx-auto flex min-h-svh w-full max-w-3xl flex-col gap-10 px-5 py-10">
       <header className="flex items-center justify-between gap-3">
-        <span className="text-sm font-semibold">Laporan Bulanan Penyuluh</span>
+        <Link href="/" className="flex min-w-0 items-center gap-2">
+          <Image
+            src="/logo-simpel.jpg"
+            alt="Logo SIMPEL KK"
+            width={40}
+            height={40}
+            priority
+            className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-border"
+          />
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="text-sm font-semibold">SIMPEL KK</span>
+            <span className="hidden text-[10px] text-muted-foreground sm:block">
+              Kanwil Kemenag Provinsi Aceh
+            </span>
+          </span>
+        </Link>
         <Button asChild size="sm" variant="outline">
           <Link href="/auth/login">Masuk</Link>
         </Button>
@@ -29,8 +45,12 @@ export default function Home() {
 
       <section className="space-y-4">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Laporan bulanan penyuluh agama Kristen dan Katolik
+          Sistem Informasi Manajemen Pelaporan Penyuluh (SIMPEL) Kristen dan
+          Katolik
         </h1>
+        <p className="font-medium">
+          Kanwil Kementerian Agama Provinsi Aceh
+        </p>
         <p className="text-muted-foreground">
           Satu tempat untuk menyusun rencana dan realisasi kegiatan, mengirim
           laporan bulanan lewat tautan Google Drive, dan menilainya sesuai
@@ -54,7 +74,8 @@ export default function Home() {
       </section>
 
       <footer className="mt-auto border-t pt-4 text-xs text-muted-foreground">
-        Penyuluh Agama Kristen dan Katolik Non PNS
+        SIMPEL KK — Kanwil Kementerian Agama Provinsi Aceh · Penyuluh Agama
+        Kristen dan Katolik Non PNS
       </footer>
     </main>
   );

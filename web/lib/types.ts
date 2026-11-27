@@ -60,6 +60,7 @@ export interface Laporan {
   catatan: string | null;
   status: StatusLaporan;
   nomor_laporan: string | null;
+  kode_verifikasi: string | null;
   jumlah_revisi: number;
   dikirim_pada: string | null;
   tanggal_keputusan: string | null;

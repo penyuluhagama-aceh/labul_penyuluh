@@ -182,9 +182,13 @@ async function Konten({ searchParams }: Props) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            Dashboard Penyuluh
+          <h1 className="max-w-2xl text-xl font-bold tracking-tight sm:text-2xl">
+            Sistem Informasi Manajemen Pelaporan Penyuluh (SIMPEL) Kristen dan
+            Katolik
           </h1>
+          <p className="text-sm font-medium">
+            Kanwil Kementerian Agama Provinsi Aceh
+          </p>
           <p className="text-sm text-muted-foreground">
             Kelola rencana, realisasi, dan laporan bulanan Anda.
           </p>
@@ -293,7 +297,22 @@ async function Konten({ searchParams }: Props) {
                 Buka PDF di Google Drive
               </a>
             )}
+            {laporan?.status === "diterima" && (
+              <Button asChild size="sm">
+                <a href={`/api/unduhan/${laporan.id}`}>
+                  Unduh bukti penyuluhan (PDF)
+                </a>
+              </Button>
+            )}
           </div>
+
+          {laporan?.status === "diterima" && (
+            <p className="text-xs text-muted-foreground">
+              Unduhan PDF berisi 1 lembar bukti penyuluhan yang sudah
+              ditandatangani Pembimas. Berkas dibuat ulang setiap kali diunduh,
+              jadi selalu mengikuti data terbaru.
+            </p>
+          )}
 
           {catatanList.length > 0 && (
             <div className="space-y-2">

@@ -19,6 +19,74 @@ function kembaliPembimas(
   );
 }
 
+export async function simpanTandaTangan(formData: FormData) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data?.claims) {
+    redirect("/auth/login");
+  }
+  const userId = data.claims.sub as string;
+
+  const kembali: (jenis: "ok" | "error", pesan: string) => never = (
+    jenis,
+    pesan,
+  ) => {
+    redirect(`/pembimas?${jenis}=${encodeURIComponent(pesan)}`);
+  };
+
+  const { data: profil } = await supabase
+    .from("pengguna")
+    .select("peran")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (profil?.peran !== "pembimas") {
+    kembali("error", "Hanya akun pembimas yang dapat menyimpan tanda tangan.");
+  }
+
+  const berkas = formData.get("gambar");
+  if (!(berkas instanceof File) || berkas.size === 0) {
+    kembali("error", "Pilih berkas tanda tangan PNG terlebih dahulu.");
+  }
+
+  if (berkas.type !== "image/png") {
+    kembali("error", "Tanda tangan harus berupa berkas PNG (.png).");
+  }
+
+  if (berkas.size > 400_000) {
+    kembali(
+      "error",
+      "Ukuran tanda tangan maksimal 400 KB. Perkecil gambarnya terlebih dahulu.",
+    );
+  }
+
+  const base64 = Buffer.from(await berkas.arrayBuffer()).toString("base64");
+  const tempat = teks(formData.get("tempat"));
+
+  const { error: errorSimpan } = await supabase.from("tanda_tangan").upsert(
+    {
+      pengguna_id: userId,
+      gambar: `data:image/png;base64,${base64}`,
+      jabatan: teks(formData.get("jabatan")) || null,
+      nip: teks(formData.get("nip")) || null,
+      // Kolom tempat baru ada setelah migrasi 20261127000000 dijalankan.
+      // Bila dikosongkan, kuncinya tidak dikirim agar penyimpanan tetap jalan.
+      ...(tempat ? { tempat } : {}),
+    },
+    { onConflict: "pengguna_id" },
+  );
+
+  if (errorSimpan) {
+    kembali("error", `Tanda tangan gagal disimpan: ${errorSimpan.message}`);
+  }
+
+  revalidatePath("/pembimas");
+  kembali(
+    "ok",
+    "Tanda tangan Pembimas tersimpan dan akan dipakai pada unduhan penyuluh.",
+  );
+}
+
 export async function nilaiLaporan(formData: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();

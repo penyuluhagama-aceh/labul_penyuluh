@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -54,11 +55,23 @@ export default function AppLayout({
     <div className="flex min-h-screen flex-col">
       <header className="border-b">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4">
-          <Link
-            href="/"
-            className="whitespace-nowrap text-sm font-semibold sm:text-base"
-          >
-            Laporan Bulanan
+          <Link href="/" className="flex min-w-0 items-center gap-2">
+            <Image
+              src="/logo-simpel.jpg"
+              alt="Logo SIMPEL KK"
+              width={40}
+              height={40}
+              priority
+              className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-border sm:h-10 sm:w-10"
+            />
+            <span className="flex min-w-0 flex-col leading-tight">
+              <span className="whitespace-nowrap text-sm font-semibold sm:text-base">
+                SIMPEL KK
+              </span>
+              <span className="hidden truncate text-[10px] text-muted-foreground sm:block">
+                Kanwil Kemenag Provinsi Aceh
+              </span>
+            </span>
           </Link>
 
           <nav className="flex items-center gap-0 text-xs sm:gap-1 sm:text-sm">

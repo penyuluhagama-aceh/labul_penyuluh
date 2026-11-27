@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ambilProfil } from "@/lib/auth";
@@ -27,7 +28,7 @@ import type {
   RingkasPenyuluh,
 } from "@/lib/types";
 
-import { nilaiLaporan } from "./actions";
+import { nilaiLaporan, simpanTandaTangan } from "./actions";
 
 type Props = {
   searchParams: Promise<{ periode?: string; error?: string; ok?: string }>;
@@ -137,6 +138,26 @@ async function Konten({ searchParams }: Props) {
   const belumKirim = Math.max(0, penyuluhList.length - sudahKirim);
   const hanyaLihat = profil.peran === "admin";
 
+  interface TandaTanganPembimas {
+    gambar: string;
+    jabatan: string | null;
+    nip: string | null;
+    tempat: string | null;
+  }
+
+  let tandaTangan: TandaTanganPembimas | null = null;
+  if (!hanyaLihat) {
+    const { data } = await supabase
+      .from("tanda_tangan")
+      .select("*")
+      .eq("pengguna_id", profil.id)
+      .maybeSingle();
+    tandaTangan = (data as TandaTanganPembimas | null) ?? null;
+  }
+
+  const jabatanBawaan =
+    tandaTangan?.jabatan || `Pembimas Agama ${labelSatker(profil.satker)}`;
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -190,6 +211,106 @@ async function Konten({ searchParams }: Props) {
         <div className="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           {sp.ok}
         </div>
+      )}
+
+      {!hanyaLihat && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Tanda tangan &amp; pengesahan</CardTitle>
+            <CardDescription>
+              Unggah tanda tangan PNG satu kali. Tanda tangan dipakai pada
+              lembar unduhan penyuluh setelah laporannya Diterima.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-5 lg:grid-cols-[1fr_260px]">
+            <form action={simpanTandaTangan} className="space-y-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="gambar_ttd">Berkas tanda tangan (PNG)</Label>
+                <input
+                  id="gambar_ttd"
+                  name="gambar"
+                  type="file"
+                  accept="image/png"
+                  required
+                  className="block w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm file:mr-3 file:rounded file:border-0 file:bg-muted file:px-2 file:py-1 file:text-xs file:font-medium"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Latar transparan disarankan. Maksimal 400 KB. Bila hanya
+                  mengganti jabatan atau NIP, unggah ulang berkas yang sama.
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <Label htmlFor="jabatan_ttd">Jabatan</Label>
+                  <Input
+                    id="jabatan_ttd"
+                    name="jabatan"
+                    defaultValue={jabatanBawaan}
+                    placeholder="Pembimas Agama Katolik"
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="tempat_ttd">Kota penandatanganan</Label>
+                  <Input
+                    id="tempat_ttd"
+                    name="tempat"
+                    defaultValue={tandaTangan?.tempat ?? ""}
+                    placeholder="Contoh: Sukamaju"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="nip_ttd">NIP pada tanda tangan</Label>
+                <Input
+                  id="nip_ttd"
+                  name="nip"
+                  defaultValue={tandaTangan?.nip ?? profil.nip ?? ""}
+                  placeholder="NIP Pembimas"
+                />
+              </div>
+              <Button type="submit">Simpan tanda tangan</Button>
+            </form>
+
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">
+                Pratinjau posisi di lembar unduhan
+              </p>
+              <div className="rounded-md border bg-muted/30 p-3">
+                <div className="ml-auto w-full max-w-[220px] text-center text-[11px] leading-relaxed">
+                  <p className="text-muted-foreground">
+                    {tandaTangan?.tempat
+                      ? `${tandaTangan.tempat}, 24 November 2026`
+                      : "24 November 2026"}
+                  </p>
+                  <p>{jabatanBawaan}</p>
+                  <div className="my-2 flex h-[68px] items-center justify-center rounded border border-dashed border-muted-foreground/40 bg-white">
+                    {tandaTangan?.gambar ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={tandaTangan.gambar}
+                        alt="Tanda tangan Pembimas"
+                        className="max-h-[64px] max-w-[128px] object-contain"
+                      />
+                    ) : (
+                      <span className="text-[10px] text-muted-foreground">
+                        TTD 34 &times; 18 mm
+                      </span>
+                    )}
+                  </div>
+                  <p className="font-semibold underline">{profil.nama}</p>
+                  <p className="text-muted-foreground">
+                    NIP. {tandaTangan?.nip ?? profil.nip ?? "-"}
+                  </p>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Posisi tetap: blok rata kanan di bawah tabel, tepat di antara
+                jabatan dan nama. Kotak gambar 34&times;18 mm, rasio PNG dijaga
+                agar tidak gepeng.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
