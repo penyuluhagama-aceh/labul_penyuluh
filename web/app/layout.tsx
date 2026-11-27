@@ -7,7 +7,7 @@ const defaultUrl =
   process.env.NEXT_PUBLIC_SITE_URL ??
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "https://simpelkk.vercel.app");
+    : "http://localhost:3000");
 
 const deskripsi =
   "Sistem Informasi Manajemen Pelaporan Penyuluh (SIMPEL) Kristen dan Katolik Kanwil Kementerian Agama Provinsi Aceh.";
