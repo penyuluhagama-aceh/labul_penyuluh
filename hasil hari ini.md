@@ -627,3 +627,19 @@ admin sementara. Berkas uji berisi 2 baris sah dan 2 baris cacat:
 
 Seluruh akun uji (2 penyuluh + 1 admin sementara) dihapus kembali setelah pengujian, dan
 tidak ada profil tersisa.
+
+## 20. Logo Situs dan Logo Laporan (30 November 2026)
+
+Logo situs diganti dengan berkas `LOGO SIMPEL KK.jpeg` (logo SK/SIMPEL KK terbaru):
+
+- Header beranda dan header dalam aplikasi (`/logo-simpel.jpg`) memakai logo baru.
+- Favicon (`web/app/icon.jpg`) dan gambar pratinjau tautan (`web/app/opengraph-image.jpg`) ikut disamakan.
+- Gambar dioptimalkan: 512x512 untuk header/ikon (sekitar 19 KB) dan 1024x1024 untuk Open Graph (sekitar 47 KB).
+- Commit `e68eaf2`; situs live sudah memakai berkas logo baru (checksum cocok).
+
+Logo pada laporan bulanan penyuluh TIDAK diubah. Kop `web/lib/pdf/laporan-penyuluh.tsx`
+tetap memakai `web/public/logo-kemenag.png` (logo Kementerian Agama), dan berkas tersebut
+tidak disentuh. Rekapitulasi PDF juga tidak memakai logo situs.
+
+Teks sebutan penyuluh (footer, kop PDF, panduan) diseragamkan tanpa "Non PNS" pada commit
+`63aea07`; panduan PDF dicetak ulang. Build produksi `npm run build` lulus setelah perubahan logo.
