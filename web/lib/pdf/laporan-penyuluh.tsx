@@ -11,6 +11,7 @@ import {
   renderToBuffer,
 } from "@react-pdf/renderer";
 
+import { tautanTanpaProtokol } from "@/lib/drive";
 import { labelPeriode, labelSatker, NAMA_BULAN } from "@/lib/format";
 import type { Realisasi, Satker } from "@/lib/types";
 
@@ -26,7 +27,8 @@ export interface DataLaporanPenyuluh {
   laporan: {
     nomor_laporan: string | null;
     kode_verifikasi: string | null;
-    link_drive: string | null;
+    link_perencanaan: string | null;
+    link_hasil: string | null;
     catatan: string | null;
     tanggal_keputusan: string | null;
   };
@@ -377,9 +379,8 @@ export function HalamanLaporan({ data }: { data: DataLaporanPenyuluh }) {
     data.laporan.kode_verifikasi ?? data.laporan.nomor_laporan ?? "-";
   const tanggalTtd = tanggalPanjang(data.laporan.tanggal_keputusan);
 
-  const tautan = (data.laporan.link_drive ?? "-")
-    .replace(/^https?:\/\//, "")
-    .replace(/^www\./, "");
+  const tautanPerencanaan = tautanTanpaProtokol(data.laporan.link_perencanaan);
+  const tautanHasil = tautanTanpaProtokol(data.laporan.link_hasil);
 
   const barisIdentitas = [
     [
@@ -430,9 +431,14 @@ export function HalamanLaporan({ data }: { data: DataLaporanPenyuluh }) {
             </View>
           ))}
           <View style={styles.barisIdentitas}>
-            <Text style={styles.lbl}>Tautan Drive</Text>
+            <Text style={styles.lbl}>Dok. Perencanaan</Text>
             <Text style={styles.titik}>:</Text>
-            <Text style={[styles.link, { flex: 1 }]}>{tautan}</Text>
+            <Text style={[styles.link, { flex: 1 }]}>{tautanPerencanaan}</Text>
+          </View>
+          <View style={styles.barisIdentitas}>
+            <Text style={styles.lbl}>Dok. Hasil</Text>
+            <Text style={styles.titik}>:</Text>
+            <Text style={[styles.link, { flex: 1 }]}>{tautanHasil}</Text>
           </View>
           <View style={styles.barisIdentitas}>
             <Text style={styles.lbl}>Kode Verifikasi</Text>

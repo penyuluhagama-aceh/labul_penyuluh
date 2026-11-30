@@ -57,6 +57,8 @@ export interface Laporan {
   penyuluh_id: string;
   periode_id: string;
   link_drive: string | null;
+  link_perencanaan: string | null;
+  link_hasil: string | null;
   catatan: string | null;
   status: StatusLaporan;
   nomor_laporan: string | null;

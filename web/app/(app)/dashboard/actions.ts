@@ -169,26 +169,43 @@ export async function simpanLaporan(formData: FormData) {
 
   const periodeId = teks(formData.get("periode_id"));
   const mode = teks(formData.get("mode")) === "kirim" ? "kirim" : "draf";
-  const link = teks(formData.get("link_drive"));
+  const linkPerencanaan = teks(formData.get("link_perencanaan"));
+  const linkHasil = teks(formData.get("link_hasil"));
   const catatan = teks(formData.get("catatan"));
 
   if (!periodeId) {
     kembaliDashboard("", "error", "Periode laporan tidak ditemukan.");
   }
 
-  if (link && !tautanDriveValid(link)) {
+  if (linkPerencanaan && !tautanDriveValid(linkPerencanaan)) {
     kembaliDashboard(
       periodeId,
       "error",
-      "Tautan harus berupa tautan Google Drive (drive.google.com atau docs.google.com).",
+      "Tautan dokumen perencanaan harus berupa tautan file Google Drive.",
     );
   }
 
-  if (mode === "kirim" && !link) {
+  if (linkHasil && !tautanDriveValid(linkHasil)) {
     kembaliDashboard(
       periodeId,
       "error",
-      "Tautan Google Drive wajib diisi sebelum mengirim laporan.",
+      "Tautan dokumen hasil penyuluhan harus berupa tautan file Google Drive.",
+    );
+  }
+
+  if (mode === "kirim" && !linkPerencanaan) {
+    kembaliDashboard(
+      periodeId,
+      "error",
+      "Tautan dokumen perencanaan wajib diisi sebelum mengirim laporan.",
+    );
+  }
+
+  if (mode === "kirim" && !linkHasil) {
+    kembaliDashboard(
+      periodeId,
+      "error",
+      "Tautan dokumen hasil penyuluhan wajib diisi sebelum mengirim laporan.",
     );
   }
 
@@ -212,7 +229,8 @@ export async function simpanLaporan(formData: FormData) {
   }
 
   const isi = {
-    link_drive: kosongKeNull(link),
+    link_perencanaan: kosongKeNull(linkPerencanaan),
+    link_hasil: kosongKeNull(linkHasil),
     catatan: kosongKeNull(catatan),
   };
 

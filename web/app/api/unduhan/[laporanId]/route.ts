@@ -46,7 +46,7 @@ export async function GET(_permintaan: NextRequest, konteks: Konteks) {
   const { data: laporanData, error: errorLaporan } = await supabase
     .from("laporan_bulanan")
     .select(
-      "id, penyuluh_id, periode_id, link_drive, catatan, status, nomor_laporan, kode_verifikasi, jumlah_revisi, dikirim_pada, tanggal_keputusan, tidak_wajib_lapor, dinilai_oleh",
+      "id, penyuluh_id, periode_id, link_drive, link_perencanaan, link_hasil, catatan, status, nomor_laporan, kode_verifikasi, jumlah_revisi, dikirim_pada, tanggal_keputusan, tidak_wajib_lapor, dinilai_oleh",
     )
     .eq("id", laporanId)
     .maybeSingle();
@@ -160,7 +160,8 @@ export async function GET(_permintaan: NextRequest, konteks: Konteks) {
     laporan: {
       nomor_laporan: laporan.nomor_laporan,
       kode_verifikasi: laporan.kode_verifikasi,
-      link_drive: laporan.link_drive,
+      link_perencanaan: laporan.link_perencanaan,
+      link_hasil: laporan.link_hasil ?? laporan.link_drive,
       catatan: laporan.catatan,
       tanggal_keputusan: laporan.tanggal_keputusan,
     },

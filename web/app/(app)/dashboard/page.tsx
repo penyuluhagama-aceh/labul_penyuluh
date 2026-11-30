@@ -2,10 +2,12 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { ConfirmButton } from "@/components/confirm-button";
+import { KartuDokumen } from "@/components/kartu-dokumen";
 import { MenungguAktivasi } from "@/components/menunggu-aktivasi";
 import { PetunjukGeser } from "@/components/petunjuk-geser";
 import { SkemaBelumSiap } from "@/components/skema-belum-siap";
 import { StatusBadge } from "@/components/status-badge";
+import { TombolRekapitulasi } from "@/components/tombol-rekapitulasi";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -19,7 +21,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { usernameDariEmail } from "@/lib/akun";
 import { ambilProfil } from "@/lib/auth";
-import { drivePreviewUrl } from "@/lib/drive";
 import {
   formatJamRentang,
   formatTanggal,
@@ -152,7 +153,7 @@ async function Konten({ searchParams }: Props) {
     supabase
       .from("laporan_bulanan")
       .select(
-        "id, penyuluh_id, periode_id, link_drive, catatan, status, nomor_laporan, jumlah_revisi, dikirim_pada, tanggal_keputusan, tidak_wajib_lapor",
+        "id, penyuluh_id, periode_id, link_drive, link_perencanaan, link_hasil, catatan, status, nomor_laporan, kode_verifikasi, jumlah_revisi, dikirim_pada, tanggal_keputusan, tidak_wajib_lapor",
       )
       .eq("penyuluh_id", userId)
       .eq("periode_id", periode.id)
@@ -265,8 +266,8 @@ async function Konten({ searchParams }: Props) {
         <CardHeader>
           <CardTitle>Laporan {labelPeriode(periode.bulan, periode.tahun)}</CardTitle>
           <CardDescription>
-            Tempel tautan satu file PDF Google Drive, lalu kirim untuk dinilai
-            pembimas.
+            Lengkapi dua tautan dokumen PDF Google Drive, lalu kirim satu
+            laporan bulanan untuk dinilai pembimas.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -287,31 +288,24 @@ async function Konten({ searchParams }: Props) {
                 Revisi ke-{laporan.jumlah_revisi}
               </span>
             ) : null}
-            {laporan?.link_drive && (
-              <a
-                href={drivePreviewUrl(laporan.link_drive) ?? laporan.link_drive}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium underline underline-offset-4"
-              >
-                Buka PDF di Google Drive
-              </a>
-            )}
-            {laporan?.status === "diterima" && (
-              <Button asChild size="sm">
-                <a href={`/api/unduhan/${laporan.id}`}>
-                  Unduh bukti penyuluhan (PDF)
-                </a>
-              </Button>
-            )}
           </div>
 
           {laporan?.status === "diterima" && (
-            <p className="text-xs text-muted-foreground">
-              Unduhan PDF berisi 1 lembar bukti penyuluhan yang sudah
-              ditandatangani Pembimas. Berkas dibuat ulang setiap kali diunduh,
-              jadi selalu mengikuti data terbaru.
-            </p>
+            <div className="space-y-3 rounded-md border bg-muted/30 p-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button asChild size="sm">
+                  <a href={`/api/unduhan/${laporan.id}`}>
+                    Unduh bukti penyuluhan (PDF)
+                  </a>
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Unduhan bukti berisi 1 lembar yang sudah ditandatangani
+                Pembimas. Rekapitulasi di bawah memuat identitas, dua tautan
+                dokumen, status verifikasi, dan catatan.
+              </p>
+              <TombolRekapitulasi periodeId={periode.id} />
+            </div>
           )}
 
           {catatanList.length > 0 && (
@@ -333,28 +327,51 @@ async function Konten({ searchParams }: Props) {
           )}
 
           {terkunci ? (
-            <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-              {laporan?.status === "diterima"
-                ? "Laporan sudah diterima pembimas dan tidak dapat diubah."
-                : "Laporan sudah dikirim dan terkunci. Tunggu pembimas mengembalikannya bila perlu perbaikan."}
-            </p>
-          ) : (
-            <form action={simpanLaporan} className="space-y-3">
-              <input type="hidden" name="periode_id" value={periode.id} />
-              <div className="grid gap-1.5">
-                <Label htmlFor="link_drive">Tautan Google Drive (PDF)</Label>
-                <Input
-                  id="link_drive"
-                  name="link_drive"
-                  type="url"
-                  defaultValue={laporan?.link_drive ?? ""}
-                  placeholder="https://drive.google.com/file/d/..."
+            <div className="space-y-3">
+              <div className="grid gap-3 md:grid-cols-2">
+                <KartuDokumen
+                  judul="Dokumen Perencanaan"
+                  deskripsi="Rencana penyuluhan yang sudah disusun untuk periode ini."
+                  name="link_perencanaan"
+                  defaultValue={laporan?.link_perencanaan ?? null}
+                  terkunci
                 />
-                <p className="text-xs text-muted-foreground">
-                  Pastikan file dibagikan dengan opsi “Siapa saja yang memiliki
-                  tautan”.
-                </p>
+                <KartuDokumen
+                  judul="Dokumen Hasil Penyuluhan"
+                  deskripsi="Laporan pelaksanaan penyuluhan pada periode ini."
+                  name="link_hasil"
+                  defaultValue={laporan?.link_hasil ?? laporan?.link_drive ?? null}
+                  terkunci
+                />
               </div>
+              <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+                {laporan?.status === "diterima"
+                  ? "Laporan sudah diterima pembimas dan tidak dapat diubah."
+                  : "Laporan sudah dikirim dan terkunci. Tunggu pembimas mengembalikannya bila perlu perbaikan."}
+              </p>
+            </div>
+          ) : (
+            <form action={simpanLaporan} className="space-y-4">
+              <input type="hidden" name="periode_id" value={periode.id} />
+              <div className="grid gap-3 md:grid-cols-2">
+                <KartuDokumen
+                  judul="Dokumen Perencanaan"
+                  deskripsi="Unggah PDF perencanaan ke Google Drive, lalu tempel tautannya di sini."
+                  name="link_perencanaan"
+                  defaultValue={laporan?.link_perencanaan ?? null}
+                />
+                <KartuDokumen
+                  judul="Dokumen Hasil Penyuluhan"
+                  deskripsi="Unggah PDF hasil penyuluhan ke Google Drive, lalu tempel tautannya di sini."
+                  name="link_hasil"
+                  defaultValue={laporan?.link_hasil ?? laporan?.link_drive ?? null}
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Pastikan kedua file dibagikan dengan opsi “Siapa saja yang
+                memiliki tautan”. Draf boleh disimpan meski salah satu tautan
+                belum diisi; kedua tautan wajib lengkap saat mengirim.
+              </p>
               <div className="grid gap-1.5">
                 <Label htmlFor="catatan_laporan">Catatan penyuluh</Label>
                 <Textarea

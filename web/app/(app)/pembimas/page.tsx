@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
 import { MenungguAktivasi } from "@/components/menunggu-aktivasi";
+import { PratinjauDokumen } from "@/components/pratinjau-dokumen";
 import { SkemaBelumSiap } from "@/components/skema-belum-siap";
 import { StatusBadge } from "@/components/status-badge";
+import { TombolRekapitulasi } from "@/components/tombol-rekapitulasi";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -16,7 +18,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ambilProfil } from "@/lib/auth";
-import { drivePreviewUrl } from "@/lib/drive";
 import {
   formatTanggalWaktu,
   labelPeriode,
@@ -112,7 +113,7 @@ async function Konten({ searchParams }: Props) {
     supabase
       .from("laporan_bulanan")
       .select(
-        "id, penyuluh_id, periode_id, link_drive, catatan, status, nomor_laporan, jumlah_revisi, dikirim_pada, tanggal_keputusan, tidak_wajib_lapor, catatan_perbaikan(id, isi, tanggal, sudah_diperbaiki)",
+        "id, penyuluh_id, periode_id, link_drive, link_perencanaan, link_hasil, catatan, status, nomor_laporan, jumlah_revisi, dikirim_pada, tanggal_keputusan, tidak_wajib_lapor, catatan_perbaikan(id, isi, tanggal, sudah_diperbaiki)",
       )
       .eq("periode_id", periode.id),
   ]);
@@ -132,8 +133,14 @@ async function Konten({ searchParams }: Props) {
   const diterima = laporanList.filter(
     (laporan) => laporan.status === "diterima",
   ).length;
+  const sedangDiperiksa = laporanList.filter(
+    (laporan) => laporan.status === "dikirim",
+  ).length;
   const perluPerbaikan = laporanList.filter(
     (laporan) => laporan.status === "perlu_perbaikan",
+  ).length;
+  const lengkap = laporanList.filter(
+    (laporan) => Boolean(laporan.link_perencanaan && laporan.link_hasil),
   ).length;
   const belumKirim = Math.max(0, penyuluhList.length - sudahKirim);
   const hanyaLihat = profil.peran === "admin";
@@ -313,7 +320,7 @@ async function Konten({ searchParams }: Props) {
         </Card>
       )}
 
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-6">
         <Card>
           <CardHeader className="space-y-1 p-3 sm:p-4">
             <CardDescription className="text-xs sm:text-sm">
@@ -335,6 +342,24 @@ async function Konten({ searchParams }: Props) {
         <Card>
           <CardHeader className="space-y-1 p-3 sm:p-4">
             <CardDescription className="text-xs sm:text-sm">
+              Dua dokumen lengkap
+            </CardDescription>
+            <CardTitle className="text-xl sm:text-2xl">{lengkap}</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader className="space-y-1 p-3 sm:p-4">
+            <CardDescription className="text-xs sm:text-sm">
+              Sedang diperiksa
+            </CardDescription>
+            <CardTitle className="text-xl sm:text-2xl">
+              {sedangDiperiksa}
+            </CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader className="space-y-1 p-3 sm:p-4">
+            <CardDescription className="text-xs sm:text-sm">
               Diterima
             </CardDescription>
             <CardTitle className="text-xl sm:text-2xl">{diterima}</CardTitle>
@@ -351,6 +376,21 @@ async function Konten({ searchParams }: Props) {
           </CardHeader>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Rekapitulasi PDF periode</CardTitle>
+          <CardDescription>
+            Satu dokumen rekap resmi untuk {labelPeriode(periode.bulan, periode.tahun)}{" "}
+            satker {labelSatker(periode.satker)}. PDF dibuat saat tombol ditekan,
+            memuat dua tautan dokumen, status verifikasi, catatan perbaikan,
+            dan tanda tangan Pembimas bila sudah tersedia.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <TombolRekapitulasi periodeId={periode.id} />
+        </CardContent>
+      </Card>
 
       {penyuluhList.length === 0 ? (
         <Card>
@@ -409,23 +449,21 @@ async function Konten({ searchParams }: Props) {
                         )}
                       </div>
 
-                      {laporan.link_drive ? (
-                        <a
-                          href={
-                            drivePreviewUrl(laporan.link_drive) ??
-                            laporan.link_drive
+                      <div className="grid gap-2 xl:grid-cols-2">
+                        <PratinjauDokumen
+                          judul="Dokumen Perencanaan"
+                          url={
+                            laporan.link_perencanaan ??
+                            (laporan.link_drive && !laporan.link_hasil
+                              ? laporan.link_drive
+                              : null)
                           }
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-block font-medium underline underline-offset-4"
-                        >
-                          Buka PDF di Google Drive
-                        </a>
-                      ) : (
-                        <p className="text-muted-foreground">
-                          Tautan Drive belum diisi.
-                        </p>
-                      )}
+                        />
+                        <PratinjauDokumen
+                          judul="Dokumen Hasil Penyuluhan"
+                          url={laporan.link_hasil ?? laporan.link_drive}
+                        />
+                      </div>
 
                       {laporan.catatan && (
                         <div className="space-y-1">
