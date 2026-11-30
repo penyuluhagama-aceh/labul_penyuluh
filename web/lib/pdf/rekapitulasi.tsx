@@ -225,7 +225,7 @@ function HalamanRekap({ data }: { data: DataRekapitulasi }) {
       <View style={dasar.judulBlok}>
         <Text style={dasar.judul}>REKAPITULASI LAPORAN BULANAN PENYULUH</Text>
         <Text style={dasar.subjudul}>
-          Penyuluh Agama {labelSatker(data.periode.satker)} Non PNS
+          Penyuluh Agama {labelSatker(data.periode.satker)}
         </Text>
         <Text style={dasar.periode}>
           Periode {labelPeriode(data.periode.bulan, data.periode.tahun)} · Kode{" "}

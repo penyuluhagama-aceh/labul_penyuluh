@@ -610,5 +610,20 @@ Perilaku impor:
 Uji yang dilakukan: templat dibuat lalu dibaca ulang (0 baris, 0 masalah); berkas contoh
 berisi baris sah dan baris cacat menghasilkan tepat baris sah yang diharapkan serta lima
 pesan masalah yang sesuai (NIP bukan angka, satker kosong, satker salah, NIP ganda, NIP
-angka panjang). `npx tsc --noEmit`, ESLint, dan `npm run build` lulus. Impor sungguhan lewat
-halaman admin belum dijalankan karena memerlukan sesi admin.
+angka panjang). `npx tsc --noEmit`, ESLint, dan `npm run build` lulus.
+
+### 19.1 Uji impor sungguhan lewat halaman admin (30 November 2026)
+
+Impor dijalankan langsung lewat halaman `/admin` di server lokal (Chrome headless) memakai
+admin sementara. Berkas uji berisi 2 baris sah dan 2 baris cacat:
+
+| Skenario | Hasil |
+|---|---|
+| Unggah `.xlsx` lewat formulir “Impor banyak akun dari Excel” | Berhasil, halaman menampilkan pesan hijau |
+| Dua baris sah (Kristen & Katolik) | Dua akun dibuat, profil `peran=penyuluh`, `aktif=true`, satker/wilayah/unit kerja sesuai |
+| NIP bukan angka | Baris dilewati, pesan menyebut nomor baris dan sebabnya |
+| NIP ganda di dalam berkas | Baris kedua dilewati, pesan menunjuk baris asal |
+| Login akun hasil impor (NIP + sandi awal `12345678`) | Berhasil |
+
+Seluruh akun uji (2 penyuluh + 1 admin sementara) dihapus kembali setelah pengujian, dan
+tidak ada profil tersisa.

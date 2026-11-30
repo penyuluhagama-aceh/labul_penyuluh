@@ -190,7 +190,7 @@ export function KopDokumen({ subjudul }: { subjudul: string }) {
           <Text style={styles.kop1}>KEMENTERIAN AGAMA REPUBLIK INDONESIA</Text>
           <Text style={styles.kop2}>{subjudul}</Text>
           <Text style={styles.kop3}>
-            Penyuluh Agama Kristen dan Katolik Non PNS
+            Penyuluh Agama Kristen dan Katolik
           </Text>
         </View>
       </View>

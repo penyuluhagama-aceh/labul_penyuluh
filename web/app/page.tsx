@@ -75,7 +75,7 @@ export default function Home() {
 
       <footer className="mt-auto border-t pt-4 text-xs text-muted-foreground">
         SIMPEL KK — Kanwil Kementerian Agama Provinsi Aceh · Penyuluh Agama
-        Kristen dan Katolik Non PNS
+        Kristen dan Katolik
       </footer>
     </main>
   );
