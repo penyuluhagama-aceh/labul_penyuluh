@@ -519,3 +519,96 @@ Catatan:
   terpotong). Tabel status panduan penyuluh muat utuh dalam satu halaman; daftar periksa
   penyuluh dan lampiran alur pembimas berada di halaman terakhir sebagai lembar ringkas.
 - Bila panduan dibagikan lewat WhatsApp, kirim berkas PDF-nya langsung (bukan tautan HTML).
+
+---
+
+## 18. Situs Produksi di Vercel
+
+Aplikasi sudah tayang dan dipakai lewat alamat bawaan Vercel; domain sendiri belum dipakai.
+
+| Hal | Nilai |
+|---|---|
+| Alamat | https://labulpenyuluh.vercel.app |
+| Proyek / tim | `labul_penyuluh` di tim `penyuluh-aceh` |
+| Commit tayang | `ff78b78` (dua dokumen + rekapitulasi PDF) |
+| Root Directory | `web` |
+| Framework / Node | Next.js / 22.x |
+| Production Branch | `main` |
+
+Penyebab situs sempat 404 di semua alamat: Root Directory proyek masih di akar repo dan
+framework belum terdeteksi, sehingga Vercel hanya menyalin isi repo sebagai berkas statis
+(bahkan `web/package.json` dan PDF panduan bisa diunduh publik) dan tidak ada route Next.js
+yang dibangun. Setelah Root Directory diubah ke `web` dan framework diset Next.js, build
+benar dan berkas repo tidak lagi tersaji.
+
+Variabel lingkungan di Vercel (Production, Preview, Development): `NEXT_PUBLIC_SUPABASE_URL`,
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`. Sebelumnya tidak ada satu pun
+variabel, sehingga aplikasi akan gagal walau build sukses.
+
+Token Vercel untuk alat bantu deploy disimpan di `web/.env.local` sebagai `VERCEL_TOKEN`
+(berkas ini di-ignore Git; nilai token tidak dicatat di dokumen ini).
+
+Domain `labul.penyuluh.id` dilepas dari proyek Vercel karena DNS-nya masih di CloudHost
+(A record `162.0.227.145`, server cPanel dengan sertifikat self-signed). Bila nanti dipakai,
+tambahkan lagi domainnya di Vercel lalu arahkan A record ke `216.198.79.1` dan `64.29.17.1`.
+
+Belum dikerjakan: Site URL dan Redirect URLs di Supabase Authentication masih perlu diisi
+`https://labulpenyuluh.vercel.app/**`; uji login dan alur penyuluh sampai rekapitulasi PDF di
+situs live juga belum dilakukan.
+
+Verifikasi singkat: `/` dan `/auth/login` menjawab 200 dengan judul "SIMPEL KK — Kanwil Kemenag
+Provinsi Aceh", `/dashboard` menjawab 307 ke `/auth/login`, dan berkas repo seperti
+`/Kementerian_Agama_new_logo.png` menjawab 404.
+
+### 18.1 Konfigurasi Auth Supabase (diperiksa lewat Management API)
+
+Personal access token Supabase disimpan di `web/.env.local` sebagai `SUPABASE_ACCESS_TOKEN`
+(di-ignore Git). Dengan token itu konfigurasi Auth dibaca langsung dari API, bukan dari tangkapan
+layar:
+
+| Setelan | Nilai terbaca |
+|---|---|
+| `site_url` | `https://labulpenyuluh.vercel.app` |
+| `uri_allow_list` | `https://labulpenyuluh.vercel.app/**` |
+| `mailer_autoconfirm` | `false` (konfirmasi email aktif) |
+| `external_email_enabled` | `true` |
+| `disable_signup` | `false` (halaman `/auth/sign-up` masih terbuka) |
+| `jwt_exp` | 3600 detik |
+
+Formulir lupa sandi memakai `window.location.origin + /auth/update-password`, sehingga di situs
+live tautannya menjadi `https://labulpenyuluh.vercel.app/auth/update-password` dan sudah tercakup
+pola `/**`. Tidak perlu build ulang karena setelan ini berlaku di sisi server Supabase.
+
+Catatan: email pemilik akun Supabase (`penyuluhagamakristenaceh@gmail.com`) bukan pengguna
+aplikasi. Ke-24 akun Auth semuanya berdomain `@labul.penyuluh.id`.
+
+---
+
+## 19. Impor Akun Penyuluh dari Excel (Admin)
+
+Halaman admin dapat membuat akun penyuluh satu per satu (formulir lama, tetap ada) atau
+banyak sekaligus lewat berkas Excel. Nama pengguna selalu NIP, kata sandi awal 12345678.
+
+| Bagian | Berkas |
+|---|---|
+| Pembaca & pembuat templat `.xlsx` | `web/lib/excel-penyuluh.ts` |
+| Aksi impor | `web/app/(app)/admin/actions.ts` (fungsi `imporPenyuluh`) |
+| Unduh templat | `web/app/api/template-penyuluh/route.ts` (GET, hanya admin aktif) |
+| Antarmuka | `web/app/(app)/admin/page.tsx` (bagian kedua di kartu Akun penyuluh) |
+
+Kolom templat: Nama Lengkap, NIP, Satker, Wilayah Binaan, Unit Kerja. Kolom NIP berformat
+Teks dan kolom Satker memakai daftar pilihan Kristen/Katolik. Lembar kedua berisi petunjuk.
+Pustaka baru: `exceljs`.
+
+Perilaku impor:
+
+- Satu baris = satu akun. Baris kosong diabaikan; baris judul dicari di 20 baris pertama.
+- Baris bermasalah dilewati (tidak membatalkan seluruh berkas), lalu diringkas di pesan atas halaman: NIP bukan 8-20 digit, nama kosong, satker tidak dikenal, NIP ganda di dalam berkas, NIP sudah terdaftar, atau NIP tersimpan sebagai angka panjang.
+- Akun dibuat lewat Auth Admin API dengan email NIP@labul.penyuluh.id dan email_confirm true, lalu profil di tabel pengguna diisi (nama, satker, aktif, wilayah, unit kerja). Bila pengisian profil gagal, akun login dihapus kembali agar tidak ada akun tanpa profil.
+- Berkas dibatasi 2 MB dan hanya .xlsx.
+
+Uji yang dilakukan: templat dibuat lalu dibaca ulang (0 baris, 0 masalah); berkas contoh
+berisi baris sah dan baris cacat menghasilkan tepat baris sah yang diharapkan serta lima
+pesan masalah yang sesuai (NIP bukan angka, satker kosong, satker salah, NIP ganda, NIP
+angka panjang). `npx tsc --noEmit`, ESLint, dan `npm run build` lulus. Impor sungguhan lewat
+halaman admin belum dijalankan karena memerlukan sesi admin.

@@ -20,6 +20,7 @@ import type { Periode, Satker } from "@/lib/types";
 
 import {
   buatPeriode,
+  imporPenyuluh,
   resetKataSandiPenyuluh,
   tambahPenyuluh,
   ubahAkunPenyuluh,
@@ -285,6 +286,43 @@ async function Konten({ searchParams }: Props) {
             <p className="mt-3 text-xs text-muted-foreground">
               Akun langsung aktif dengan kata sandi awal 12345678. Nama pengguna
               login adalah NIP yang diisi.
+            </p>
+          </details>
+
+          <details className="rounded-lg border p-4">
+            <summary className="cursor-pointer text-sm font-medium">
+              Impor banyak akun dari Excel
+            </summary>
+            <form
+              action={imporPenyuluh}
+              encType="multipart/form-data"
+              className="mt-4 space-y-3"
+            >
+              <div className="grid gap-1.5">
+                <Label htmlFor="berkas_excel">Berkas Excel (.xlsx)</Label>
+                <Input
+                  id="berkas_excel"
+                  name="berkas"
+                  type="file"
+                  accept=".xlsx"
+                  required
+                />
+              </div>
+              <div className="flex flex-wrap items-center gap-4">
+                <Button type="submit">Impor akun</Button>
+                <a
+                  href="/api/template-penyuluh"
+                  className="text-sm font-medium underline underline-offset-4"
+                >
+                  Unduh templat Excel
+                </a>
+              </div>
+            </form>
+            <p className="mt-3 text-xs text-muted-foreground">
+              Satu baris untuk satu penyuluh: Nama Lengkap, NIP, Satker, Wilayah
+              Binaan, Unit Kerja. Nama pengguna memakai NIP dan kata sandi awal
+              12345678. Baris yang NIP-nya sudah terdaftar dilewati dan
+              dilaporkan, baris lain tetap diproses.
             </p>
           </details>
 
