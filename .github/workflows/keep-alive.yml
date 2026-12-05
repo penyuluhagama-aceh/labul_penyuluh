@@ -1,0 +1,48 @@
+name: Supabase Keep Alive
+
+# Supabase Free menjeda project yang tidak menerima aktivitas database ±7 hari.
+# Workflow ini menjalankan query nyata ke tabel laporan_bulanan setiap 6 jam
+# agar project tetap dianggap aktif, dan gagal secara eksplisit bila query
+# tidak mengembalikan HTTP 200.
+
+on:
+  schedule:
+    # 4x sehari: 01:17, 07:17, 13:17, 19:17 UTC
+    # = 08:17, 14:17, 20:17, 02:17 WIB
+    - cron: '17 1,7,13,19 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Query tabel laporan_bulanan
+        env:
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+            echo "::error::Secret SUPABASE_ANON_KEY belum diisi di Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+          kode=$(curl -sS -m 30 -o /tmp/body -w '%{http_code}' \
+            "https://frqoqoadsbjgscmamoob.supabase.co/rest/v1/laporan_bulanan?select=id&limit=1" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+
+          echo "HTTP $kode"
+          cat /tmp/body; echo
+
+          if [ "$kode" != "200" ]; then
+            echo "::error::Ping Supabase gagal dengan HTTP $kode"
+            exit 1
+          fi
