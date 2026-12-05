@@ -12,3 +12,6 @@ supabase.txt
 
 # Data pribadi penyuluh (NIP); daftar akun sudah ada di migrasi
 *.xlsx
+
+# Gambar berisi kata sandi admin (jangan pernah di-commit)
+username dan pasword.jpg

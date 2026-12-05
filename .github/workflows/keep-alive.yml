@@ -2,8 +2,14 @@ name: Supabase Keep Alive
 
 # Supabase Free menjeda project yang tidak menerima aktivitas database ±7 hari.
 # Workflow ini menjalankan query nyata ke tabel laporan_bulanan setiap 6 jam
-# agar project tetap dianggap aktif, dan gagal secara eksplisit bila query
-# tidak mengembalikan HTTP 200.
+# agar project tetap dianggap aktif.
+#
+# Catatan: semua tabel mencabut izin `anon` (lihat migrasi, "revoke all ... from
+# anon"), jadi permintaan dengan publishable key memang dijawab HTTP 401
+# (kode PostgREST 42501, permission denied). Jawaban itu tetap berarti
+# permintaan sampai ke database dan dieksekusi, jadi dianggap "hidup".
+# Yang membuat workflow gagal hanya: key salah/tidak ada, atau project tidak
+# merespons (5xx / timeout / tidak bisa dihubungi).
 
 on:
   schedule:
@@ -34,15 +40,27 @@ jobs:
             exit 1
           fi
 
+          # Buang spasi/baris baru yang mungkin ikut tersalin.
+          KEY="$(printf '%s' "$SUPABASE_ANON_KEY" | tr -d '[:space:]')"
+
           kode=$(curl -sS -m 30 -o /tmp/body -w '%{http_code}' \
             "https://frqoqoadsbjgscmamoob.supabase.co/rest/v1/laporan_bulanan?select=id&limit=1" \
-            -H "apikey: $SUPABASE_ANON_KEY" \
-            -H "Authorization: Bearer $SUPABASE_ANON_KEY")
+            -H "apikey: $KEY" \
+            -H "Authorization: Bearer $KEY")
 
           echo "HTTP $kode"
           cat /tmp/body; echo
 
-          if [ "$kode" != "200" ]; then
-            echo "::error::Ping Supabase gagal dengan HTTP $kode"
+          if grep -qi 'invalid api key\|no api key' /tmp/body; then
+            echo "::error::SUPABASE_ANON_KEY tidak dikenali Supabase. Salin ulang nilai 'Publishable key' dari dashboard project frqoqoadsbjgscmamoob."
             exit 1
           fi
+
+          # 200 = query berhasil; 401 = sampai ke database lalu ditolak RLS.
+          if [ "$kode" = "200" ] || [ "$kode" = "401" ]; then
+            echo "OK - database Supabase menerima permintaan."
+            exit 0
+          fi
+
+          echo "::error::Ping Supabase gagal dengan HTTP $kode (project tidak merespons)."
+          exit 1
